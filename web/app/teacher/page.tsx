@@ -8,7 +8,6 @@ import {
   IconCheck,
   IconClipboard,
   IconClock,
-  IconDownload,
   IconPlus,
   IconRefresh,
   IconSparkle,
@@ -16,7 +15,6 @@ import {
 } from "@/components/Icons";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { backupDue } from "@/lib/backup";
 import { pendingCount } from "@/lib/bankReview";
 import { safe, teacherDashboard } from "@/lib/dashboard";
 import { unseenErrors } from "@/lib/errorLog";
@@ -38,7 +36,6 @@ export default async function TeacherHome() {
   const reviewDue = await safe(dueStudents, new Map<string, number>());
   const checks = await safe(pendingCount, 0);
   const errors = await safe(unseenErrors, 0);
-  const backup = await safe(backupDue, false);
   const recent = await safe(() => listHomeworkByClass(6), [] as ClassHomework[]);
   const { counts, toMark, overdue } = dash;
   const markTotal = toMark.reduce((s, h) => s + h.n, 0);
@@ -90,15 +87,6 @@ export default async function TeacherHome() {
       desc: "학생이 어떤 화면에서 막혔는지 확인해 보세요.",
       href: "/teacher/errors",
     },
-    backup && {
-      key: "backup",
-      tone: "gray",
-      icon: <IconDownload />,
-      title: "백업 받기",
-      count: "",
-      desc: "일주일 넘게 백업을 받지 않았어요.",
-      href: "/teacher/backup",
-    },
   ].filter(Boolean) as Task[];
 
   return (
@@ -127,9 +115,8 @@ export default async function TeacherHome() {
       </div>
 
       {/* 숫자 카드 */}
-      <section aria-label="한눈에 보기" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="한눈에 보기" className="grid gap-3 sm:grid-cols-3">
         <Stat label="학생" value={counts.students} unit="명" note={counts.classes ? `반 ${counts.classes}개` : "반 없음"} href="/teacher/students" icon={<IconUsers />} />
-        <Stat label="문제 은행" value={counts.problems} unit="문제" note={counts.newProblems ? `이번 주 +${counts.newProblems}` : "이번 주 새 문제 없음"} href="/teacher/bank" icon={<IconBook />} />
         <Stat label="이번 주 낸 숙제" value={counts.weekHomework} unit="개" note="최근 7일" href="/teacher/homework" icon={<IconClipboard />} />
         <Stat
           label="마감 지나고 안 낸 학생"

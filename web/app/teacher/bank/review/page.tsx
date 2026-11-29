@@ -130,7 +130,7 @@ export default async function BankReviewPage() {
             {runs.slice(1).map((r) => (
               <li key={r.runId} className="flex flex-wrap gap-x-3 gap-y-1 px-5 py-2.5">
                 <span className="text-ink-faint">{when(r.startedAt)}</span>
-                <span>{r.trigger === "cron" ? "매주 자동" : "직접"}</span>
+                <span>{r.trigger === "cron" ? "자동" : "직접"}</span>
                 <span className="text-ink-soft">
                   {r.checked}/{r.total}문제 · 자동 수정 {r.autoFixed} · 확인 {r.queued}
                   {r.failed ? ` · 못 봄 ${r.failed}` : ""}

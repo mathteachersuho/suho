@@ -16,12 +16,12 @@
     "jose": "^6.2.12",
     "katex": "^0.19.0",
     "mathlive": "0.111.0",
-    "next": "16.3.8",
+    "next": "16.4.6",
     "pdfjs-dist": "6.4.299",
     "postgres": "^3.4.9",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "sanitize-html": "^2.18.0",
+    "sanitize-html": "^2.18.2",
     "server-only": "^0.0.1"
   },
   "devDependencies": {
@@ -31,7 +31,7 @@
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
-    "eslint-config-next": "16.3.8",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

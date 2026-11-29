@@ -1,4 +1,4 @@
 {
   "regions": ["icn1"],
-  "crons": [{ "path": "/api/cron/bank-review", "schedule": "0 21 * * 0" }]
+  "crons": [{ "path": "/api/cron/bank-review", "schedule": "0 21 * * *" }]
 }

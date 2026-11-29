@@ -28,7 +28,7 @@ const START_LIMIT_MS = 50_000;
 /** 이만큼 일하지 않은 점검은 멈춘 것으로 본다 (이어서 하기 가능) */
 export const STALE_MS = 6 * 60_000;
 export const RUN_SIZES = [30, 80, 150, 300] as const;
-/** 매주 자동 점검에서 볼 문제 수 */
+/** 매일 자동 점검에서 한 번에 볼 최대 문제 수 */
 export const CRON_SIZE = 150;
 /** 다시 점검하는 간격 (일) */
 const RECHECK_DAYS = 30;
