@@ -8,6 +8,8 @@ import CreateFlow, { type Preset } from "../../create/CreateFlow";
 import { cropPage, openPdfUrl, renderPage, type Rect } from "@/lib/pdfClient";
 import type { BookCrop } from "@/lib/textbooks";
 import { updateBookAction } from "../actions";
+import type { PickStudent } from "@/components/StudentPicker";
+import BookBasket, { overlap, useBasket } from "./BookBasket";
 
 type Props = {
   book: { id: string; title: string; pages: number; pageOffset: number };
@@ -17,23 +19,18 @@ type Props = {
   initialPage: number | null;
   taxonomy: Parameters<typeof CreateFlow>[0]["taxonomy"];
   semesters: Record<string, string>;
+  students: PickStudent[];
+  /** 숙제 마감일 기본값 (서울 날짜로 오늘+2일) */
+  defaultDue: string;
 };
 
 const MIN = 0.02; // 이보다 작은 네모는 실수로 누른 것으로 본다
-
-/** 두 네모가 얼마나 겹치는지 (작은 쪽 넓이 기준 0~1) */
-function overlap(a: Rect, b: Rect) {
-  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-  if (w <= 0 || h <= 0) return 0;
-  return (w * h) / Math.min(a.w * a.h, b.w * b.h);
-}
 
 function Spinner() {
   return <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" />;
 }
 
-export default function BookWorkspace({ book, url, crops, initialPage, taxonomy, semesters }: Props) {
+export default function BookWorkspace({ book, url, crops, initialPage, taxonomy, semesters, students, defaultDue }: Props) {
   const router = useRouter();
   const offset = book.pageOffset;
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -56,11 +53,26 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const flowRef = useRef<HTMLDivElement>(null);
+  const basketRef = useRef<HTMLDivElement>(null);
+  const basket = useBasket(book.id);
+  const [note, setNote] = useState("");
 
   const total = doc?.numPages ?? book.pages;
   const pageCrops = crops.filter((c) => c.page === pdfPage);
   const madePages = [...new Map(crops.map((c) => [c.page, crops.filter((d) => d.page === c.page).length])).entries()];
   const match = sel ? pageCrops.find((c) => overlap(sel, c) > 0.6) : undefined;
+  const pageBasket = basket.items.map((it, i) => ({ it, n: i + 1 })).filter((x) => x.it.page === pdfPage);
+  const inBasket = sel ? pageBasket.find((x) => overlap(sel, x.it.rect) > 0.6) : undefined;
+
+  /** 고른 부분을 목록에 담기 (여러 문제를 한 번에 만들 때) */
+  const addToBasket = () => {
+    if (!sel) return;
+    const r = basket.add(pdfPage, sel, match?.ocrText || undefined);
+    if (r === "full") return setError("목록에는 30문제까지 담을 수 있어요. 먼저 만들고 다시 담아 주세요.");
+    setNote(r === "dup" ? "이미 목록에 담은 문제예요." : `목록에 담았어요. 지금 ${basket.items.length + 1}문제. 다음 문제를 골라 주세요.`);
+    setSel(null);
+    setTimeout(() => setNote(""), 2500);
+  };
 
   // PDF 열기 (쪽마다 필요한 부분만 내려받음)
   useEffect(() => {
@@ -119,6 +131,7 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
     setPageInput(String(n - offset));
     setSel(null);
     setError("");
+    setNote("");
     window.history.replaceState(null, "", `?p=${n}`);
   };
 
@@ -290,6 +303,18 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
                 <span className="absolute bottom-0 right-0 rounded-tl bg-good px-1.5 py-0.5 text-[11px] font-medium text-white">만듦{c.count ? ` · ${c.count}문제` : ""}</span>
               </div>
             ))}
+            {pageBasket.map(({ it, n }) => (
+              <div
+                key={it.key}
+                className="pointer-events-none absolute rounded border-2 border-accent/80 bg-accent/5"
+                style={{ left: `${it.rect.x * 100}%`, top: `${it.rect.y * 100}%`, width: `${it.rect.w * 100}%`, height: `${it.rect.h * 100}%` }}
+              >
+                <span className="absolute left-0 top-0 rounded-br bg-accent px-1.5 py-0.5 text-[11px] font-bold text-white">
+                  {n}
+                  {it.students.length ? ` · ${it.students.length}명` : ""}
+                </span>
+              </div>
+            ))}
             {sel && (
               <div
                 className="pointer-events-none absolute rounded border-2 border-accent bg-accent/10"
@@ -306,7 +331,17 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
 
         {sel && !dragging && (
           <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-lg">
-            {match ? (
+            {inBasket ? (
+              <>
+                <p className="mr-auto text-sm">목록의 {inBasket.n}번 문제예요.</p>
+                <button type="button" className="btn-soft py-2" onClick={() => setSel(null)}>
+                  다시 고르기
+                </button>
+                <button type="button" className="btn-main py-2" onClick={() => basketRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                  목록 보기
+                </button>
+              </>
+            ) : match ? (
               <>
                 <p className="mr-auto text-sm">
                   전에 이 문제로 {match.count ? `${match.count}문제를` : "문제를"} 만들었어요.
@@ -316,26 +351,57 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
                     문제 은행에서 보기
                   </Link>
                 )}
+                <button type="button" className="btn-soft py-2" onClick={addToBasket}>
+                  목록에 담기
+                </button>
                 <button type="button" className="btn-main py-2" onClick={() => make(match.ocrText)} disabled={cropping}>
                   {cropping ? <Spinner /> : null} 더 만들기
                 </button>
               </>
             ) : (
               <>
-                <p className="mr-auto text-sm text-ink-soft">고른 부분으로 원본을 다시 쓰고 유사문제를 만들어요.</p>
+                <p className="mr-auto text-sm text-ink-soft">여러 문제를 고를 땐 목록에 담고, 하나만 바로 만들 땐 이 문제로 만들기.</p>
                 <button type="button" className="btn-soft py-2" onClick={() => setSel(null)}>
                   다시 고르기
                 </button>
-                <button type="button" className="btn-main py-2" onClick={() => make()} disabled={cropping}>
+                <button type="button" className="btn-soft py-2" onClick={() => make()} disabled={cropping}>
                   {cropping ? <Spinner /> : null} 이 문제로 만들기
+                </button>
+                <button type="button" className="btn-main py-2" onClick={addToBasket}>
+                  목록에 담기
                 </button>
               </>
             )}
-            {preset && <p className="w-full text-xs text-ink-faint">누르면 아래에서 만들던 문제 대신 새로 시작해요. 저장 안 한 문제는 사라져요.</p>}
+            {preset && !inBasket && <p className="w-full text-xs text-ink-faint">누르면 아래에서 만들던 문제 대신 새로 시작해요. 저장 안 한 문제는 사라져요.</p>}
+          </div>
+        )}
+        {note && !sel && (
+          <div className="sticky bottom-3 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3 text-sm shadow-lg">
+            <p className="mr-auto">{note}</p>
+            <button type="button" className="btn-soft py-1.5" onClick={() => basketRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              목록 보기
+            </button>
           </div>
         )}
         {error && <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{error}</p>}
       </section>
+
+      <div ref={basketRef} className="scroll-mt-20">
+        <BookBasket
+          bookId={book.id}
+          bookTitle={book.title}
+          offset={offset}
+          doc={doc}
+          students={students}
+          defaultDue={defaultDue}
+          basket={basket}
+          onGo={(p) => {
+            go(p);
+            wrapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          onMade={() => router.refresh()}
+        />
+      </div>
 
       <div ref={flowRef} className="scroll-mt-20">
         {preset && (
