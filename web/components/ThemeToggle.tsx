@@ -37,5 +37,8 @@ export default function ThemeToggle() {
   );
 }
 
-/** <head>에서 화면을 그리기 전에 실행: 고른 값이 없으면 기기 설정(다크 모드)을 따른다 */
-export const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("${KEY}");if(t!=="dark"&&t!=="light"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}})();`;
+/**
+ * <head>에서 화면을 그리기 전에 실행: 오른쪽 아래 버튼으로 어두운 화면을 고른 적이 없으면 늘 밝은 화면으로 시작한다
+ * (휴대폰·PC가 다크 모드여도 밝게. 선생님 요청 2026-11-29)
+ */
+export const THEME_SCRIPT = `(function(){var t="light";try{if(localStorage.getItem("${KEY}")==="dark")t="dark"}catch(e){}document.documentElement.dataset.theme=t})();`;

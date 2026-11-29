@@ -37,7 +37,7 @@ export async function addStudent(_: ActionState, form: FormData): Promise<Action
     await reportError("학생 추가", e);
     return { error: "저장하지 못했어요. 잠시 뒤 다시 해 주세요.", values };
   }
-  revalidatePath("/teacher");
+  revalidatePath("/teacher", "layout");
   return { ok: `${name || studentId} 학생을 추가했어요.`, tempPassword, studentId };
 }
 
@@ -58,7 +58,7 @@ export async function updateStudent(form: FormData) {
   await db()`
     update students set name = ${clean(form.get("name"))}, class_id = ${clean(form.get("classId"))}
     where student_id = ${studentId}`;
-  revalidatePath("/teacher");
+  revalidatePath("/teacher", "layout");
 }
 
 export async function deleteStudent(form: FormData) {
@@ -66,5 +66,5 @@ export async function deleteStudent(form: FormData) {
   const studentId = clean(form.get("studentId"), 40);
   // 학생을 지우면 그 학생에게 배정한 문제, 숙제 기록도 함께 지워진다(표 설계상 cascade).
   await db()`delete from students where student_id = ${studentId}`;
-  revalidatePath("/teacher");
+  revalidatePath("/teacher", "layout");
 }

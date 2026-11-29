@@ -1,5 +1,5 @@
 import TopBar from "@/components/TopBar";
-import { IconBook, IconChart, IconClipboard, IconDownload, IconNote, IconSparkle, IconUsers } from "@/components/Icons";
+import { IconBook, IconChart, IconClipboard, IconDownload, IconHome, IconNote, IconSparkle, IconUsers } from "@/components/Icons";
 import DbUpdateNotice from "@/components/DbUpdateNotice";
 import { backupDue } from "@/lib/backup";
 import { missingSchema } from "@/lib/schemaCheck";
@@ -19,13 +19,14 @@ export default async function TeacherLayout({ children }: LayoutProps<"/teacher"
         role="teacher"
         who="선생님"
         items={[
+          { label: "홈", icon: <IconHome />, href: "/teacher", iconOnly: true },
           { label: "문제 만들기", icon: <IconSparkle />, href: "/teacher/create" },
           { label: "교재", icon: <IconNote />, href: "/teacher/books" },
           { label: "문제 은행", icon: <IconBook />, href: "/teacher/bank" },
           { label: "숙제", icon: <IconClipboard />, href: "/teacher/homework" },
-          { label: "학생 관리", icon: <IconUsers />, href: "/teacher" },
+          { label: "학생 관리", icon: <IconUsers />, href: "/teacher/students" },
           { label: "리포트", icon: <IconChart />, href: "/teacher/report" },
-          { label: "백업", icon: <IconDownload />, href: "/teacher/backup", dot: due },
+          { label: "백업", icon: <IconDownload />, href: "/teacher/backup", dot: due, iconOnly: true },
         ]}
       />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">

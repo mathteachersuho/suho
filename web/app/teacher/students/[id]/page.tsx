@@ -44,7 +44,7 @@ export default async function StudentRecord({ params, searchParams }: PageProps<
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/teacher" className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
+        <Link href="/teacher/students" className="inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink">
           <IconArrow className="h-4 w-4 rotate-180" />
           학생 관리
         </Link>

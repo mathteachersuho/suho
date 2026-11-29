@@ -5,7 +5,8 @@ import { IconKey, IconLogout } from "./Icons";
 import NavLinks from "./NavLinks";
 
 /** dot = 확인할 것이 있다는 작은 점 */
-export type NavItem = { label: string; icon?: React.ReactNode; href?: string; dot?: boolean };
+/** iconOnly = 넓은 화면에서도 아이콘만 (글자는 마우스를 올리면·화면 읽기 프로그램에서 나옴). 메뉴가 한 줄에 들어가게 */
+export type NavItem = { label: string; icon?: React.ReactNode; href?: string; dot?: boolean; iconOnly?: boolean };
 
 const SIDE_BTN =
   "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";

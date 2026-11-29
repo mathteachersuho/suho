@@ -34,7 +34,7 @@ export default function StudentPicker({
   if (!students.length)
     return (
       <p className="text-sm text-ink-soft">
-        아직 학생이 없어요. <Link href="/teacher" className="text-accent underline">학생 관리</Link>에서 먼저 추가해 주세요.
+        아직 학생이 없어요. <Link href="/teacher/students" className="text-accent underline">학생 관리</Link>에서 먼저 추가해 주세요.
       </p>
     );
   return (
