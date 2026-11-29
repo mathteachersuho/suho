@@ -8,5 +8,5 @@ export async function markSeenAction() {
   await requireTeacher();
   await markErrorsSeen();
   revalidatePath("/teacher/errors");
-  revalidatePath("/teacher");
+  revalidatePath("/teacher", "layout");
 }

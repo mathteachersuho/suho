@@ -9,10 +9,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f17" },
-  ],
+  themeColor: "#f7f8fc", // 늘 밝은 화면으로 시작 (ThemeToggle THEME_SCRIPT)
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

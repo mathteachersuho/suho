@@ -19,12 +19,14 @@ export default function NavLinks({ items }: { items: NavItem[] }) {
             key={it.label}
             href={it.href}
             aria-current={it.href === active ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+            aria-label={it.iconOnly ? it.label : undefined}
+            title={it.iconOnly ? it.label : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors lg:px-2.5 ${
               it.href === active ? "bg-accent-soft text-accent" : "text-ink-soft hover:bg-surface-2 hover:text-ink"
             }`}
           >
             {it.icon}
-            {it.label}
+            {it.iconOnly ? <span className="sm:sr-only">{it.label}</span> : it.label}
             {it.dot && <span className="h-1.5 w-1.5 rounded-full bg-bad" aria-label="확인할 것 있음" />}
           </Link>
         ) : (
