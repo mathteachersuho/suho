@@ -1,6 +1,7 @@
 import { aiConfigured } from "@/lib/ai/clients";
 import { listTaxonomy, unitSemesters } from "@/lib/taxonomy";
 import CreateFlow from "./CreateFlow";
+import IconAlert from "@/components/ui/IconAlert";
 
 // Gemini가 원본·유사문제를 만드는 데 수십 초 걸릴 수 있어서 넉넉하게
 export const maxDuration = 120;
@@ -16,14 +17,13 @@ export default async function CreatePage() {
         <p className="mt-1 text-sm text-ink-soft">사진을 올리면 원본을 깔끔하게 다시 쓰고, 정한 개수만큼 기본 다지기·실력 키우기 문제를 만들어 문제 은행에 저장해요.</p>
       </div>
       {!cfg.mathpix || !cfg.gemini ? (
-        <div className="rounded-2xl border border-line bg-warn-soft p-5 text-sm">
-          <p className="font-semibold">아직 Vercel에 키가 없어요</p>
-          <p className="mt-1 text-ink-soft">
+        <IconAlert tone="warn" title="아직 Vercel에 키가 없어요">
+          <p>
             Vercel 프로젝트 Settings → Environment Variables에{" "}
             {[!cfg.mathpix && "MATHPIX_APP_ID, MATHPIX_APP_KEY", !cfg.gemini && "GEMINI_API_KEY"].filter(Boolean).join(", ")}를 넣고 다시
             배포해 주세요. 키 값은 채팅에 올리지 말고 Vercel에만 넣어 주세요.
           </p>
-        </div>
+        </IconAlert>
       ) : null}
       <CreateFlow taxonomy={taxonomy} semesters={semesters} />
     </div>

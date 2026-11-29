@@ -2,6 +2,7 @@ import Link from "next/link";
 import { IconCheck } from "@/components/Icons";
 import { Row } from "@/components/WrongSections";
 import { groupByUnit, MARK_KINDS, matchMarks, unitKey, type MarkKind } from "@/lib/markedGroups";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Item = { id: string; grade: string; semester: string; unit: string; mine: boolean; teacher: boolean; hard: boolean };
 
@@ -64,7 +65,7 @@ export default function MarkedSections<T extends Item>({
         </div>
       </div>
       {!groups.length ? (
-        <p className="card text-sm text-ink-soft">체크한 표시가 붙은 문제가 없어요.</p>
+        <EmptyState compact icon={<IconCheck />} title="체크한 표시가 붙은 문제가 없어요" />
       ) : (
         groups.map((g) => (
           <section key={g.term} className="space-y-2">

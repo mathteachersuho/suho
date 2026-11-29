@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconArrow, IconNote } from "@/components/Icons";
+import { IconArrow, IconCheck, IconNote, IconSparkle } from "@/components/Icons";
 import { currentGuide, listItems, listRuns, listSkipped, RUN_SIZES, type Item, type Run } from "@/lib/bankReview";
 import { KINDS, type Content } from "@/lib/bankReviewCore";
 import { renderProblemHtml } from "@/lib/mathText";
@@ -8,6 +8,7 @@ import { missingSchema } from "@/lib/schemaCheck";
 import ItemCard, { type ItemView } from "./ItemCard";
 import RunPanel, { type RunView } from "./RunPanel";
 import UnskipButton from "./UnskipButton";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "자동 점검 · 수원메가스터디" };
 // '지금 점검'을 누르면 이 화면의 서버 동작이 뒤에서 첫 묶음들을 본다 (이어 가기 주소와 같은 한도)
@@ -96,7 +97,7 @@ export default async function BankReviewPage() {
           <span className="text-sm text-ink-soft">{pending.length}개</span>
         </div>
         {!pending.length ? (
-          <p className="card text-sm text-ink-soft">확인할 것이 없어요.</p>
+          <EmptyState compact icon={<IconCheck />} title="확인할 것이 없어요" />
         ) : (
           <div className="space-y-3">
             {pending.map((it) => (
@@ -112,7 +113,7 @@ export default async function BankReviewPage() {
           <span className="text-sm text-ink-soft">최근 {auto.length}개 · 눌러서 원래와 비교하고 되돌릴 수 있어요</span>
         </div>
         {!auto.length ? (
-          <p className="card text-sm text-ink-soft">아직 자동으로 고친 것이 없어요.</p>
+          <EmptyState compact icon={<IconSparkle />} title="아직 자동으로 고친 것이 없어요" />
         ) : (
           <div className="space-y-2">
             {auto.map((it) => (

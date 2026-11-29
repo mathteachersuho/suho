@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { storageConfigured } from "@/lib/storage";
 import { listBooks } from "@/lib/textbooks";
-import { IconArrow } from "@/components/Icons";
+import { IconArrow, IconBook } from "@/components/Icons";
 import UploadBook from "./UploadBook";
 import DeleteBook from "./DeleteBook";
+import EmptyState from "@/components/ui/EmptyState";
+import IconAlert from "@/components/ui/IconAlert";
 
 export const metadata = { title: "교재" };
 
@@ -23,16 +25,17 @@ export default async function BooksPage() {
       </div>
 
       {!ready && (
-        <div className="rounded-2xl border border-line bg-warn-soft p-5 text-sm">
-          <p className="font-semibold">아직 Vercel에 Supabase 저장소 키가 없어요</p>
-          <p className="mt-1 text-ink-soft">
+        <IconAlert tone="warn" title="아직 Vercel에 Supabase 저장소 키가 없어요">
+          <p>
             Supabase 대시보드 → Project Settings → API 에서 <b>Project URL</b>과 <b>service_role(secret) 키</b>를 복사해, Vercel 프로젝트 Settings → Environment
             Variables에 <code>SUPABASE_URL</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>로 넣고 다시 배포해 주세요. 키 값은 채팅에 올리지 말고 Vercel에만 넣어 주세요.
           </p>
-        </div>
+        </IconAlert>
       )}
       {books === null && (
-        <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm text-bad">교재 목록을 읽지 못했어요. db/schema.sql을 Supabase에서 다시 실행했는지 확인해 주세요.</p>
+        <IconAlert tone="bad" title="교재 목록을 읽지 못했어요">
+          db/schema.sql을 Supabase에서 다시 실행했는지 확인해 주세요.
+        </IconAlert>
       )}
 
       {ready && books !== null && <UploadBook />}
@@ -55,7 +58,11 @@ export default async function BooksPage() {
           ))}
         </ul>
       )}
-      {books && books.length === 0 && ready && <p className="text-sm text-ink-faint">아직 올린 교재가 없어요.</p>}
+      {books && books.length === 0 && ready && (
+        <EmptyState compact icon={<IconBook />} title="아직 올린 교재가 없어요">
+          위에서 교재 PDF를 올리면 여기에 나타나요.
+        </EmptyState>
+      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { IconArrow, IconClipboard } from "@/components/Icons";
 import { studentHomeworkList } from "@/lib/homework";
 import { dueLabel, todaySeoul } from "@/lib/hwFormat";
 import { requireStudent } from "@/lib/session";
+import EmptyState from "@/components/ui/EmptyState";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export const metadata: Metadata = { title: "숙제 · 수원메가스터디" };
 
@@ -23,15 +25,16 @@ export default async function MyHomework() {
             <p className="truncate font-medium">{h.title}</p>
             <p className="text-sm text-ink-soft">
               {h.problemCount}문제
-              {h.dueDate && <span className={late ? "text-bad" : ""}> · {dueLabel(h.dueDate)}{late ? " (지났어요)" : ""}</span>}
+              {h.dueDate && <span className={late ? "text-bad" : ""}> · {dueLabel(h.dueDate)}</span>}
             </p>
           </div>
           {h.submittedCount ? (
-            <span className="text-sm font-semibold tabular-nums">
-              {h.correctCount}/{h.problemCount}
-            </span>
+            <StatusBadge status="good" label="냈어요" right={`${h.correctCount}/${h.problemCount} 맞음`} />
           ) : (
-            <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">풀기</span>
+            <>
+              {late && <StatusBadge status="bad" label="마감 지남" />}
+              <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-white">풀기</span>
+            </>
           )}
           <IconArrow className="h-4 w-4 text-ink-faint" />
         </Link>
@@ -47,12 +50,9 @@ export default async function MyHomework() {
         <p className="mt-1 text-sm text-ink-soft">답만 적어서 내면 바로 채점돼요. 한 번 내면 다시 낼 수 없으니 꼼꼼히 확인하세요.</p>
       </div>
       {!list.length && (
-        <div className="card text-center">
-          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
-            <IconClipboard className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">아직 받은 숙제가 없어요</p>
-        </div>
+        <EmptyState icon={<IconClipboard />} title="아직 받은 숙제가 없어요">
+          선생님이 숙제를 내면 여기에 나타나요.
+        </EmptyState>
       )}
       {todo.length > 0 && (
         <section className="space-y-2">

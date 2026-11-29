@@ -42,3 +42,13 @@ export const IconSave = ({ className }: P) =>
   base(<><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" /><path d="M8 3v5h7V3M8 21v-7h8v7" /></>, className);
 export const IconDownload = ({ className }: P) =>
   base(<><path d="M12 4v11M7 10.5l5 5 5-5M4 20h16" /></>, className);
+export const IconCheckCircle = ({ className }: P) =>
+  base(<><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-5" /></>, className);
+export const IconXCircle = ({ className }: P) =>
+  base(<><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" /></>, className);
+export const IconAlertCircle = ({ className }: P) =>
+  base(<><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" /></>, className);
+export const IconInfo = ({ className }: P) =>
+  base(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.5h.01" /></>, className);
+export const IconClock = ({ className }: P) =>
+  base(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>, className);

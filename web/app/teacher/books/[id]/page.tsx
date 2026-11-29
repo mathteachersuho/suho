@@ -7,6 +7,7 @@ import { getBook, listCrops } from "@/lib/textbooks";
 import { listStudents } from "@/lib/students";
 import { addDays, todaySeoul } from "@/lib/hwFormat";
 import BookWorkspace from "./BookWorkspace";
+import IconAlert from "@/components/ui/IconAlert";
 
 // 고른 문제로 유사문제를 만드는 데 수십 초 걸릴 수 있어서 넉넉하게 (문제 만들기 화면과 같게)
 export const maxDuration = 120;
@@ -20,7 +21,11 @@ export default async function BookPage({ params, searchParams }: PageProps<"/tea
   const book = await getBook(id);
   if (!book) notFound();
   if (!storageConfigured()) {
-    return <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm">Vercel에 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY를 넣어야 교재를 열 수 있어요.</p>;
+    return (
+      <IconAlert tone="warn" title="교재를 열 수 없어요">
+        Vercel에 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY를 넣어야 교재를 열 수 있어요.
+      </IconAlert>
+    );
   }
   const [url, crops, taxonomy, semesters, students] = await Promise.all([
     signedReadUrl(book.storagePath),
@@ -40,7 +45,9 @@ export default async function BookPage({ params, searchParams }: PageProps<"/tea
         <h1 className="mt-1 page-title">{book.title}</h1>
       </div>
       {(!cfg.mathpix || !cfg.gemini) && (
-        <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm">문제 만들기 키(Mathpix·Gemini)가 Vercel에 없어서 유사문제를 만들 수 없어요.</p>
+        <IconAlert tone="warn" title="유사문제를 만들 수 없어요">
+          문제 만들기 키(Mathpix·Gemini)가 Vercel에 없어요.
+        </IconAlert>
       )}
       <BookWorkspace
         key={book.id}

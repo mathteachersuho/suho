@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconArrow, IconChart, IconSparkle } from "@/components/Icons";
+import { IconArrow, IconChart, IconNote, IconSparkle, IconStar } from "@/components/Icons";
 import MarkedSections from "@/components/MarkedSections";
 import WrongSections from "@/components/WrongSections";
 import { dayLabel, REASONS, TAG_STYLE } from "@/lib/hwFormat";
@@ -11,6 +11,7 @@ import { parseMarkFilter, parseMarkOpen } from "@/lib/markedGroups";
 import { homeworkProgress, markedProblems, typeStats, wrongNotes, type MarkedItem, type WrongItem } from "@/lib/study";
 import { parseWrongQuery } from "@/lib/wrongGroups";
 import { isDue, reviewLabel, reviewStates } from "@/lib/review";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "학생 기록 · 수원메가스터디" };
 
@@ -154,7 +155,7 @@ export default async function StudentRecord({ params, searchParams }: PageProps<
           )}
         </div>
         {!wrong.length ? (
-          <p className="card text-sm text-ink-soft">숙제에서 틀린 문제가 없어요.</p>
+          <EmptyState compact icon={<IconNote />} title="숙제에서 틀린 문제가 없어요" />
         ) : (
           <WrongSections
             items={wrong}
@@ -172,7 +173,7 @@ export default async function StudentRecord({ params, searchParams }: PageProps<
           <p className="mt-0.5 text-sm text-ink-soft">선생님이 숙제에서 중요·어려움으로 표시한 문제와 학생이 직접 중요 표시한 문제예요. 학생 화면의 중요 문제와 같아요.</p>
         </div>
         {!marked.length ? (
-          <p className="card text-sm text-ink-soft">표시한 문제가 없어요.</p>
+          <EmptyState compact icon={<IconStar />} title="표시한 문제가 없어요" />
         ) : (
           <MarkedSections
             items={marked}

@@ -8,6 +8,7 @@ import StudentPicker, { type PickStudent } from "@/components/StudentPicker";
 import { cropPage, type Rect } from "@/lib/pdfClient";
 import { ocrAction } from "../../create/actions";
 import { bookDraftsAction, bookMakeAction } from "./batchActions";
+import IconAlert from "@/components/ui/IconAlert";
 
 /*
  * 교재에서 여러 문제를 골라 목록에 모으고, 문제마다 학생을 정한 뒤 한 번에 만든다.
@@ -413,7 +414,7 @@ export default function BookBasket({
           </div>
         </div>
         {msg && (
-          <div className={`rounded-xl px-3 py-2 text-sm ${msg.ok ? "bg-accent-soft" : "bg-bad-soft text-bad"}`}>
+          <IconAlert tone={msg.ok ? "good" : "bad"}>
             <p>{msg.text}</p>
             {!!msg.lines?.length && (
               <ul className="mt-1 list-disc pl-5 text-ink-soft">
@@ -425,7 +426,7 @@ export default function BookBasket({
             <Link href="/teacher/homework/drafts" className="mt-2 inline-block font-medium text-accent underline">
               숙제 초안 보러 가기
             </Link>
-          </div>
+          </IconAlert>
         )}
       </div>
     </section>

@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { studentLogin, teacherLogin } from "@/app/actions/auth";
 import { IconArrow } from "@/components/Icons";
+import IconAlert from "@/components/ui/IconAlert";
 
 export default function LoginForm() {
   const [who, setWho] = useState<"student" | "teacher">("student");
@@ -12,7 +13,7 @@ export default function LoginForm() {
   const [tState, tAction, tPending] = useActionState(teacherLogin, undefined);
 
   const error = (msg?: string) =>
-    msg && <p className="rounded-lg bg-bad-soft px-3 py-2 text-sm font-medium text-bad">{msg}</p>;
+    msg && <IconAlert tone="bad">{msg}</IconAlert>;
 
   return (
     <div>

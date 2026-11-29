@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { IconPlus } from "@/components/Icons";
 import { countPdfPages } from "@/lib/pdfClient";
 import { finishUploadAction, startUploadAction } from "./actions";
+import IconAlert from "@/components/ui/IconAlert";
 
 /** 브라우저에서 Supabase 저장소로 바로 올린다 (Vercel을 거치지 않음). 올라가는 만큼 막대로 보여 준다. */
 function put(url: string, file: File, onProgress: (p: number) => void): Promise<void> {
@@ -105,7 +106,7 @@ export default function UploadBook() {
           <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       )}
-      {error && <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{error}</p>}
+      {error && <IconAlert tone="bad">{error}</IconAlert>}
     </section>
   );
 }

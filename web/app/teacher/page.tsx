@@ -4,6 +4,8 @@ import { unseenErrors } from "@/lib/errorLog";
 import { listStudents } from "@/lib/students";
 import { deleteStudent, updateStudent } from "./actions";
 import { AddStudentForm, DeleteStudentButton, ResetPasswordButton } from "./StudentForms";
+import EmptyState from "@/components/ui/EmptyState";
+import IconAlert from "@/components/ui/IconAlert";
 
 export default async function TeacherHome() {
   const [students, newErrors] = await Promise.all([listStudents(), unseenErrors()]);
@@ -40,23 +42,25 @@ export default async function TeacherHome() {
       </div>
 
       {newErrors > 0 && (
-        <Link href="/teacher/errors" className="flex items-center gap-3 rounded-2xl border border-bad/30 bg-bad-soft px-5 py-3 text-sm hover:opacity-90">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-bad text-xs font-bold text-white">!</span>
-          <span className="flex-1">확인하지 않은 오류가 {newErrors}건 있어요. 학생이 어떤 화면에서 막혔는지 확인해 보세요.</span>
-          <span className="font-medium text-bad">오류 보기</span>
-        </Link>
+        <IconAlert
+          tone="bad"
+          title={`확인하지 않은 오류가 ${newErrors}건 있어요`}
+          action={
+            <Link href="/teacher/errors" className="btn-danger px-3.5 py-1.5">
+              오류 보기
+            </Link>
+          }
+        >
+          학생이 어떤 화면에서 막혔는지 확인해 보세요.
+        </IconAlert>
       )}
 
       <AddStudentForm classes={classes} />
 
       {students.length === 0 ? (
-        <div className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-ink-soft">
-            <IconUsers className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">아직 학생이 없어요</p>
-          <p className="text-sm text-ink-soft">위에서 첫 학생을 추가해 보세요.</p>
-        </div>
+        <EmptyState icon={<IconUsers />} title="아직 학생이 없어요">
+          위에서 첫 학생을 추가해 보세요.
+        </EmptyState>
       ) : (
         [...groups.entries()].map(([classId, list]) => (
           // 반 이름을 누르면 그 반 학생들이 펼쳐진다 (처음에는 접혀 있음)

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import ProblemCard from "@/components/ProblemCard";
-import { IconBook, IconCheck, IconNote, IconSparkle } from "@/components/Icons";
+import { IconBook, IconCheck, IconNote, IconPlus, IconSearch, IconSparkle } from "@/components/Icons";
 import { pendingCount } from "@/lib/bankReview";
 import { bankOutline, PAGE_SIZE, searchProblems, type BankFilter } from "@/lib/problems";
 import { DIFFICULTIES } from "@/lib/difficulty";
 import BankFilters from "./BankFilters";
 import DeleteProblem from "./DeleteProblem";
 import { AddAllButton, CartBar, CartToggle } from "./CartControls";
+import EmptyState from "@/components/ui/EmptyState";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined, max = 60) => (Array.isArray(v) ? v[0] : v || "").trim().slice(0, max);
@@ -80,22 +81,31 @@ export default async function BankPage({ searchParams }: { searchParams: SP }) {
       </div>
 
       {items.length === 0 && total > 0 ? (
-        <div className="card py-10 text-center">
-          <p className="font-semibold">이 쪽에는 문제가 없어요</p>
-          <Link href={pageHref(1)} className="btn-soft mt-3">
-            첫 쪽으로
-          </Link>
-        </div>
+        <EmptyState
+          compact
+          icon={<IconBook />}
+          title="이 쪽에는 문제가 없어요"
+          action={
+            <Link href={pageHref(1)} className="btn-soft">
+              첫 쪽으로
+            </Link>
+          }
+        />
       ) : items.length === 0 ? (
-        <div className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-ink-soft">
-            <IconBook className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">{filtered ? "조건에 맞는 문제가 없어요" : "아직 저장된 문제가 없어요"}</p>
-          <p className="text-sm text-ink-soft">
-            {filtered ? "고른 조건을 줄여 보세요." : "문제 만들기에서 사진으로 문제를 만들어 저장하면 여기에 나타나요."}
-          </p>
-        </div>
+        <EmptyState
+          icon={filtered ? <IconSearch /> : <IconBook />}
+          title={filtered ? "조건에 맞는 문제가 없어요" : "아직 저장된 문제가 없어요"}
+          action={
+            filtered ? undefined : (
+              <Link href="/teacher/create" className="btn-soft">
+                <IconPlus className="h-4 w-4" />
+                문제 만들기
+              </Link>
+            )
+          }
+        >
+          {filtered ? "고른 조건을 줄여 보세요." : "문제 만들기에서 사진으로 문제를 만들어 저장하면 여기에 나타나요."}
+        </EmptyState>
       ) : (
         <div className="space-y-3">
           {items.map((p, i) => (

@@ -10,6 +10,7 @@ import type { BookCrop } from "@/lib/textbooks";
 import { updateBookAction } from "../actions";
 import type { PickStudent } from "@/components/StudentPicker";
 import BookBasket, { overlap, useBasket } from "./BookBasket";
+import IconAlert from "@/components/ui/IconAlert";
 
 type Props = {
   book: { id: string; title: string; pages: number; pageOffset: number };
@@ -208,7 +209,7 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
     router.refresh();
   };
 
-  if (loadError) return <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm text-bad">{loadError}</p>;
+  if (loadError) return <IconAlert tone="bad">{loadError}</IconAlert>;
 
   return (
     <div className="space-y-4">
@@ -383,7 +384,7 @@ export default function BookWorkspace({ book, url, crops, initialPage, taxonomy,
             </button>
           </div>
         )}
-        {error && <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{error}</p>}
+        {error && <IconAlert tone="bad">{error}</IconAlert>}
       </section>
 
       <div ref={basketRef} className="scroll-mt-20">

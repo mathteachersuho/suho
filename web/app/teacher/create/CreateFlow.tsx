@@ -15,6 +15,7 @@ import AnswerFramePreview from "@/components/AnswerFramePreview";
 import { shrinkImage } from "./image";
 import type { BookCropInput, Classification, Source } from "./types";
 import { usePreview } from "./usePreview";
+import IconAlert from "@/components/ui/IconAlert";
 
 type Tax = { grade: string; unit: string; type: string; frame: string; description: string };
 
@@ -415,7 +416,7 @@ export default function CreateFlow({
         </Step>
       )}
 
-      {error && <p className="rounded-xl bg-bad-soft px-4 py-3 text-sm font-medium text-bad">{error}</p>}
+      {error && <IconAlert tone="bad">{error}</IconAlert>}
 
       {/* 3. 확인하고 저장 */}
       {cards && (

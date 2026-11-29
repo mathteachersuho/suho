@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrow, IconChart } from "@/components/Icons";
 import { listStudents } from "@/lib/students";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "리포트 · 수원메가스터디" };
 
@@ -18,13 +19,9 @@ export default async function ReportHome() {
         <p className="mt-1 text-sm text-ink-soft">학생을 고르면 시험 점수를 넣고, 기간을 정해 리포트를 만들어 인쇄할 수 있어요.</p>
       </div>
       {!students.length ? (
-        <div className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-ink-soft">
-            <IconChart className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">아직 학생이 없어요</p>
-          <p className="text-sm text-ink-soft">학생 관리에서 학생을 먼저 추가해 주세요.</p>
-        </div>
+        <EmptyState icon={<IconChart />} title="아직 학생이 없어요">
+          학생 관리에서 학생을 먼저 추가해 주세요.
+        </EmptyState>
       ) : (
         [...groups.entries()].map(([classId, list]) => (
           <section key={classId || "none"} className="overflow-hidden rounded-2xl border border-line bg-surface">
