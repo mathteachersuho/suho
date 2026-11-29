@@ -11,7 +11,7 @@ import StarButton from "../../study/StarButton";
 import SolveForm from "./SolveForm";
 import { answerTemplate } from "@/lib/answerTemplate";
 
-export const metadata: Metadata = { title: "숙제 풀기 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 풀기 · 수원메가스터디" };
 
 const MARK = {
   Y: { text: "맞음", cls: "bg-good/15 text-good" },
@@ -38,7 +38,7 @@ export default async function SolveHomework({ params }: PageProps<"/student/home
           <IconArrow className="h-4 w-4 rotate-180" />
           숙제 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{hw.title}</h1>
+        <h1 className="mt-2 page-title">{hw.title}</h1>
         <p className="mt-1 text-sm text-ink-soft">{[`${problems.length}문제`, dueLabel(hw.dueDate)].filter(Boolean).join(" · ")}</p>
         {hw.memo && <p className="mt-2 rounded-xl bg-surface-2 px-4 py-3 text-sm">선생님 메모: {hw.memo}</p>}
       </div>

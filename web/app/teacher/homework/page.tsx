@@ -6,7 +6,7 @@ import { dayLabel, dueLabel, todaySeoul } from "@/lib/hwFormat";
 import { dueStudents } from "@/lib/review";
 import { pendingDraftCount } from "@/lib/hwDraft";
 
-export const metadata: Metadata = { title: "숙제 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 · 수원메가스터디" };
 
 const NO_CLASS = "반 없음";
 const className = (c: string) => c || NO_CLASS;
@@ -40,7 +40,7 @@ export default async function HomeworkList({ searchParams }: { searchParams: Pro
       <div className="flex flex-wrap items-end gap-3">
         <div>
           <p className="eyebrow">숙제</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">낸 숙제</h1>
+          <h1 className="mt-1 page-title">낸 숙제</h1>
           <p className="mt-1 text-sm text-ink-soft">반별로, 반 안에서는 낸 날짜별로 보여요. 숙제를 누르면 학생별 O/X를 보고 고칠 수 있어요.</p>
         </div>
         <div className="ml-auto flex flex-wrap gap-2">

@@ -12,7 +12,7 @@ import DraftCard, { type DraftView } from "./DraftCard";
 import DraftMaker from "./DraftMaker";
 import DecidedList from "./DecidedList";
 
-export const metadata: Metadata = { title: "숙제 초안 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 초안 · 수원메가스터디" };
 // AI로 채우기가 문제 4개를 동시에 만드는 동안 기다린다 (문제 만들기 화면과 같은 한도)
 export const maxDuration = 120;
 
@@ -50,7 +50,7 @@ export default async function DraftsPage() {
     return (
       <div className="space-y-4">
         <Back />
-        <h1 className="text-2xl font-bold tracking-tight">숙제 초안</h1>
+        <h1 className="page-title">숙제 초안</h1>
         <p className="card text-sm text-ink-soft">숙제 초안을 쓰려면 Supabase에서 db/schema.sql 을 한 번 다시 실행해 주세요.</p>
       </div>
     );
@@ -61,7 +61,7 @@ export default async function DraftsPage() {
     <div className="space-y-6 pb-10">
       <div>
         <Back />
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">숙제 초안</h1>
+        <h1 className="mt-2 page-title">숙제 초안</h1>
         <p className="mt-1 text-sm text-ink-soft">
           학생마다 틀렸거나 어려워한 유형으로 숙제 초안을 한꺼번에 만들어요. 초안은 학생에게 보이지 않고, 선생님이 승인한 초안만 숙제로 나가요.
         </p>

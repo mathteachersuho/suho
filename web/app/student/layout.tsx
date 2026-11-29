@@ -9,8 +9,10 @@ export default async function StudentLayout({ children }: LayoutProps<"/student"
   const me = await getStudent(s.studentId);
   if (!me) redirect("/logout"); // 선생님이 지운 학생
   return (
-    <>
+    // data-role: 학생 화면은 포인트 색이 하늘색으로 바뀐다 (globals.css)
+    <div data-role="student" className="flex flex-1 flex-col">
       <TopBar
+        role="student"
         who={me.name || me.studentId}
         passwordHref="/student/password"
         items={[
@@ -21,6 +23,6 @@ export default async function StudentLayout({ children }: LayoutProps<"/student"
         ]}
       />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
-    </>
+    </div>
   );
 }

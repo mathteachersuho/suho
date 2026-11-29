@@ -5,7 +5,7 @@ import { studentHomeworkList } from "@/lib/homework";
 import { dueLabel, todaySeoul } from "@/lib/hwFormat";
 import { requireStudent } from "@/lib/session";
 
-export const metadata: Metadata = { title: "숙제 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 · 수원메가스터디" };
 
 export default async function MyHomework() {
   const me = await requireStudent();
@@ -43,7 +43,7 @@ export default async function MyHomework() {
     <div className="space-y-8">
       <div>
         <p className="eyebrow">숙제</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">{todo.length ? `풀 숙제 ${todo.length}개` : "밀린 숙제가 없어요"}</h1>
+        <h1 className="mt-1 page-title">{todo.length ? `풀 숙제 ${todo.length}개` : "밀린 숙제가 없어요"}</h1>
         <p className="mt-1 text-sm text-ink-soft">답만 적어서 내면 바로 채점돼요. 한 번 내면 다시 낼 수 없으니 꼼꼼히 확인하세요.</p>
       </div>
       {!list.length && (

@@ -19,7 +19,7 @@ export default async function TeacherHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Students</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">학생 관리</h1>
+          <h1 className="mt-1 page-title">학생 관리</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/teacher/errors" className="btn-soft px-3 py-2">

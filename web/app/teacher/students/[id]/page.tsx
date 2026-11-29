@@ -12,7 +12,7 @@ import { homeworkProgress, markedProblems, typeStats, wrongNotes, type MarkedIte
 import { parseWrongQuery } from "@/lib/wrongGroups";
 import { isDue, reviewLabel, reviewStates } from "@/lib/review";
 
-export const metadata: Metadata = { title: "학생 기록 · 수학클래스룸" };
+export const metadata: Metadata = { title: "학생 기록 · 수원메가스터디" };
 
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : null);
 
@@ -49,7 +49,7 @@ export default async function StudentRecord({ params, searchParams }: PageProps<
         </Link>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{s.name || s.studentId}</h1>
+            <h1 className="page-title">{s.name || s.studentId}</h1>
             <p className="text-sm text-ink-faint">{[s.classId, `@${s.studentId}`].filter(Boolean).join(" · ")}</p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -37,7 +37,7 @@ export default async function StudentHome() {
         <p className="eyebrow normal-case tracking-normal">
           {me?.classId ? `${me.classId} · ` : ""}@{s.studentId}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="mt-2 page-title">
           {greeting()}, <span className="text-accent">{name}</span>
         </h1>
         <p className="mt-2 text-ink-soft">오늘 할 일부터 하나씩 끝내 봐요.</p>

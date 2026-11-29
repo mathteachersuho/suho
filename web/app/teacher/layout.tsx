@@ -13,8 +13,10 @@ export default async function TeacherLayout({ children }: LayoutProps<"/teacher"
   await requireTeacher();
   const [due, missing] = await Promise.all([backupDue().catch(() => false), missingSchema().catch(() => [] as string[])]);
   return (
-    <>
+    // data-role: 학생 화면은 포인트 색이 하늘색으로 바뀐다 (globals.css)
+    <div data-role="teacher" className="flex flex-1 flex-col">
       <TopBar
+        role="teacher"
         who="선생님"
         items={[
           { label: "문제 만들기", icon: <IconSparkle />, href: "/teacher/create" },
@@ -30,6 +32,6 @@ export default async function TeacherLayout({ children }: LayoutProps<"/teacher"
         {missing.length > 0 && <DbUpdateNotice missing={missing} />}
         {children}
       </main>
-    </>
+    </div>
   );
 }

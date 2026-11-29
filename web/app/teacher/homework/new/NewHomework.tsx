@@ -141,7 +141,7 @@ export default function NewHomework({
           <IconArrow className="h-4 w-4 rotate-180" />
           숙제 목록
         </Link>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">숙제 내기</h1>
+        <h1 className="mt-2 page-title">숙제 내기</h1>
         <p className="mt-1 text-sm text-ink-soft">받는 학생을 고르고, 문제를 골라 내요. 학생은 답만 적어 내면 바로 채점돼요.</p>
         {review && (
           <p className="mt-2 rounded-xl bg-accent-soft px-3 py-2 text-sm">

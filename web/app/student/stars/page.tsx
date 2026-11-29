@@ -7,7 +7,7 @@ import { requireStudent } from "@/lib/session";
 import { markedProblems } from "@/lib/study";
 import StudyCard from "../study/StudyCard";
 
-export const metadata: Metadata = { title: "중요 문제 · 수학클래스룸" };
+export const metadata: Metadata = { title: "중요 문제 · 수원메가스터디" };
 
 export default async function Stars({ searchParams }: PageProps<"/student/stars">) {
   const me = await requireStudent();
@@ -18,7 +18,7 @@ export default async function Stars({ searchParams }: PageProps<"/student/stars"
     <div className="space-y-6">
       <div>
         <p className="eyebrow">Starred</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">중요 문제</h1>
+        <h1 className="mt-1 page-title">중요 문제</h1>
         <p className="mt-1 text-sm text-ink-soft">선생님이 중요·어려움으로 표시한 문제와 내가 중요 표시를 누른 문제가 단원별로 모여요. 시험 전에 다시 풀어 보세요.</p>
       </div>
       {!items.length ? (

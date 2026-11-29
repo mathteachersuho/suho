@@ -9,7 +9,7 @@ import ItemCard, { type ItemView } from "./ItemCard";
 import RunPanel, { type RunView } from "./RunPanel";
 import UnskipButton from "./UnskipButton";
 
-export const metadata: Metadata = { title: "자동 점검 · 수학클래스룸" };
+export const metadata: Metadata = { title: "자동 점검 · 수원메가스터디" };
 // '지금 점검'을 누르면 이 화면의 서버 동작이 뒤에서 첫 묶음들을 본다 (이어 가기 주소와 같은 한도)
 export const maxDuration = 300;
 
@@ -64,7 +64,7 @@ export default async function BankReviewPage() {
     return (
       <div className="space-y-4">
         <Back />
-        <h1 className="text-2xl font-bold tracking-tight">자동 점검</h1>
+        <h1 className="page-title">자동 점검</h1>
         <p className="card text-sm text-ink-soft">자동 점검을 쓰려면 Supabase에서 db/schema.sql 을 한 번 다시 실행해 주세요.</p>
       </div>
     );
@@ -76,7 +76,7 @@ export default async function BankReviewPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Back />
-          <h1 className="mt-2 text-2xl font-bold tracking-tight">자동 점검</h1>
+          <h1 className="mt-2 page-title">자동 점검</h1>
           <p className="mt-1 text-sm text-ink-soft">
             AI가 선생님의 점검 기준대로 문제 은행을 몇 문제씩 봐요. 확실한 것(
             {guide.autoKinds.map((k) => KINDS[k]).join(", ") || "없음"})은 바로 고치고, 애매한 것은 아래 확인함에 넣어요.

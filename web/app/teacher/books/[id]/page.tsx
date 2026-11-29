@@ -37,7 +37,7 @@ export default async function BookPage({ params, searchParams }: PageProps<"/tea
         <Link href="/teacher/books" className="text-sm text-ink-soft hover:text-ink">
           ← 교재 목록
         </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">{book.title}</h1>
+        <h1 className="mt-1 page-title">{book.title}</h1>
       </div>
       {(!cfg.mathpix || !cfg.gemini) && (
         <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm">문제 만들기 키(Mathpix·Gemini)가 Vercel에 없어서 유사문제를 만들 수 없어요.</p>

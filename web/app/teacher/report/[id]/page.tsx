@@ -11,7 +11,7 @@ import ExamAnalyze from "./ExamAnalyze";
 import { DeleteExam, ExamForm } from "./ExamForm";
 import ReportNotes from "./ReportNotes";
 
-export const metadata: Metadata = { title: "학부모 리포트 · 수학클래스룸" };
+export const metadata: Metadata = { title: "학부모 리포트 · 수원메가스터디" };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const shift = (day: string, days: number) => new Date(Date.parse(day + "T00:00:00Z") + days * 86_400_000).toISOString().slice(0, 10);
@@ -39,7 +39,7 @@ export default async function ParentReport({ params, searchParams }: PageProps<"
           <IconArrow className="h-4 w-4 rotate-180" />
           리포트
         </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">{name} 학부모 리포트</h1>
+        <h1 className="mt-1 page-title">{name} 학부모 리포트</h1>
         <p className="text-sm text-ink-faint">{[s.classId, `@${s.studentId}`].filter(Boolean).join(" · ")}</p>
       </div>
 
