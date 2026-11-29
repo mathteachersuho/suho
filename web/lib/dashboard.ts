@@ -43,27 +43,23 @@ async function overdue(today: string): Promise<Overdue[]> {
   return [...out.values()];
 }
 
-/** 위쪽 숫자 카드: 학생·반, 문제 은행, 이번 주 숙제 */
+/** 위쪽 숫자 카드: 학생·반, 이번 주 숙제 */
 async function counts() {
   const [r] = await db()`
     select
       (select count(*)::int from students) as students,
       (select count(distinct class_id)::int from students where coalesce(class_id, '') <> '') as classes,
-      (select count(*)::int from problems) as problems,
-      (select count(*)::int from problems where created_at >= now() - interval '7 days') as new_problems,
       (select count(*)::int from homework where created_at >= now() - interval '7 days') as week_homework`;
   return {
     students: r.students as number,
     classes: r.classes as number,
-    problems: r.problems as number,
-    newProblems: r.new_problems as number,
     weekHomework: r.week_homework as number,
   };
 }
 
 export async function teacherDashboard() {
   const today = todaySeoul();
-  const c = await safe(counts, { students: 0, classes: 0, problems: 0, newProblems: 0, weekHomework: 0 });
+  const c = await safe(counts, { students: 0, classes: 0, weekHomework: 0 });
   const marks = await safe(toMark, [] as ToMark[]);
   const late = await safe(() => overdue(today), [] as Overdue[]);
   return { today, counts: c, toMark: marks, overdue: late };
