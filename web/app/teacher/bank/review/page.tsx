@@ -42,6 +42,7 @@ function toView(it: Item): ItemView {
     parts,
     raw: after ?? it.before,
     hasAfter: !!after,
+    level: { grade: it.grade, unit: it.unit, type: it.type },
   };
 }
 
