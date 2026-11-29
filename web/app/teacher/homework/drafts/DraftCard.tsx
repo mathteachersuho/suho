@@ -6,6 +6,7 @@ import DifficultyBadge from "@/components/DifficultyBadge";
 import { IconCheck, IconRefresh, IconSparkle, IconX } from "@/components/Icons";
 import { dueLabel } from "@/lib/hwFormat";
 import { approveDraftAction, confirmDraftProblemAction, fillShortAction, rejectDraftAction, removeDraftProblemAction, swapDraftProblemAction } from "./actions";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export type DraftItemView = {
   id: string;
@@ -120,8 +121,8 @@ export default function DraftCard({ d }: { d: DraftView }) {
         <span className="font-semibold">{d.name}</span>
         {d.classId && <span className="text-ink-faint">{d.classId}</span>}
         <span className="text-ink-soft">{d.items.length}문제</span>
-        {d.short > 0 && <span className="text-warn">· {d.short}문제 모자람</span>}
-        {unchecked > 0 && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-medium text-warn">AI 문제 확인 {unchecked}개 남음</span>}
+        {d.short > 0 && <StatusBadge status="bad" label="문제 모자람" right={`${d.short}문제`} />}
+        {unchecked > 0 && <StatusBadge status="warn" label="AI 문제 확인" right={`${unchecked}개 남음`} />}
         <span className="ml-auto text-xs text-ink-faint">
           {d.title} · {dueLabel(d.dueDate) || "마감일 없음"}
         </span>

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { IconSparkle } from "@/components/Icons";
 import StudentPicker, { type PickStudent } from "@/components/StudentPicker";
 import { makeDraftsAction } from "./actions";
+import IconAlert from "@/components/ui/IconAlert";
 
 const COUNTS = [5, 8, 10, 15, 20];
 
@@ -108,7 +109,7 @@ export default function DraftMaker({
         </button>
       </div>
       {msg && (
-        <div className={`rounded-xl px-3 py-2 text-sm ${msg.ok ? "bg-accent-soft" : "bg-bad-soft text-bad"}`}>
+        <IconAlert tone={msg.ok ? "good" : "bad"}>
           <p>{msg.text}</p>
           {!!msg.skipped?.length && (
             <ul className="mt-1 list-disc pl-5 text-ink-soft">
@@ -117,7 +118,7 @@ export default function DraftMaker({
               ))}
             </ul>
           )}
-        </div>
+        </IconAlert>
       )}
     </section>
   );

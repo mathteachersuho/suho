@@ -11,6 +11,7 @@ import WeakScopePicker, { scopeReady, toWeakScope, type ScopeChoice } from "./We
 const COUNTS = [5, 8, 10, 15, 20];
 
 import type { OutlineRow } from "@/lib/problems";
+import IconAlert from "@/components/ui/IconAlert";
 
 export type { OutlineRow };
 export type WeakOpts = { count: number; verifiedOnly: boolean; dueOnly: boolean; scope: ScopeChoice };
@@ -270,13 +271,13 @@ function StudentPlan({
         ) : (
           <>
             {short && (
-              <p className="rounded-xl bg-warn-soft px-3 py-2 text-sm text-warn">
-                은행에 아직 안 받은 같은 유형 문제가 모자라서 {p.problems.length}문제만 골랐어요.{" "}
-                <Link href="/teacher/create" className="font-semibold underline">
+              <IconAlert tone="warn" title={`같은 유형 문제가 모자라서 ${p.problems.length}문제만 골랐어요`}>
+                은행에 아직 안 받은 문제가 부족해요.{" "}
+                <Link href="/teacher/create" className="font-semibold text-ink underline">
                   문제 만들기
                 </Link>
                 에서 이 유형 문제를 더 만들어 두면 다음엔 채워져요.
-              </p>
+              </IconAlert>
             )}
             {p.untyped > 0 && <p className="text-xs text-ink-faint">유형이 없는 틀린 문제 {p.untyped}개는 빠졌어요.</p>}
             {kept.length > 0 && (

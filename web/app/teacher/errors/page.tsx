@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { listErrors, type ErrorRow } from "@/lib/errorLog";
 import { listStudents } from "@/lib/students";
 import { markSeenAction } from "./actions";
+import EmptyState from "@/components/ui/EmptyState";
+import { IconCheckCircle } from "@/components/Icons";
 
 export const metadata: Metadata = { title: "오류 기록 · 수원메가스터디" };
 
@@ -50,7 +52,9 @@ export default async function ErrorsPage() {
       </div>
 
       {!groups.length ? (
-        <p className="card text-sm text-ink-soft">아직 기록된 오류가 없어요.</p>
+        <EmptyState icon={<IconCheckCircle />} title="아직 기록된 오류가 없어요">
+          학생 화면에서 문제가 생기면 여기에 모여요.
+        </EmptyState>
       ) : (
         <ul className="space-y-3">
           {groups.map((g) => {

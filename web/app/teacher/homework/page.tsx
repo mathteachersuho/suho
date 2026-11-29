@@ -5,6 +5,8 @@ import { listHomeworkByClass, type ClassHomework } from "@/lib/homework";
 import { dayLabel, dueLabel, todaySeoul } from "@/lib/hwFormat";
 import { dueStudents } from "@/lib/review";
 import { pendingDraftCount } from "@/lib/hwDraft";
+import EmptyState from "@/components/ui/EmptyState";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export const metadata: Metadata = { title: "숙제 · 수원메가스터디" };
 
@@ -81,16 +83,18 @@ export default async function HomeworkList({ searchParams }: { searchParams: Pro
       )}
 
       {!rows.length ? (
-        <div className="card text-center">
-          <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2">
-            <IconClipboard className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">아직 낸 숙제가 없어요</p>
-          <p className="mt-1 text-sm text-ink-soft">&lsquo;숙제 내기&rsquo;에서 받는 학생과 문제를 고르면 돼요.</p>
-          <Link href="/teacher/homework/new" className="btn-soft mt-4">
-            숙제 내기
-          </Link>
-        </div>
+        <EmptyState
+          icon={<IconClipboard />}
+          title="아직 낸 숙제가 없어요"
+          action={
+            <Link href="/teacher/homework/new" className="btn-soft">
+              <IconPlus className="h-4 w-4" />
+              숙제 내기
+            </Link>
+          }
+        >
+          &lsquo;숙제 내기&rsquo;에서 받는 학생과 문제를 고르면 돼요.
+        </EmptyState>
       ) : (
         <>
           {classes.length > 1 && (
@@ -144,6 +148,7 @@ function ClassChip({ href, on, label, count }: { href: string; on: boolean; labe
 function HomeworkRow({ h }: { h: ClassHomework }) {
   const graded = h.submittedCount * h.problemCount;
   const rate = graded ? Math.round((h.correctCount / graded) * 100) : null;
+  const allIn = h.studentCount > 0 && h.submittedCount === h.studentCount;
   return (
     <li>
       <Link href={`/teacher/homework/${h.hwId}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-surface-2">
@@ -151,12 +156,15 @@ function HomeworkRow({ h }: { h: ClassHomework }) {
           <p className="truncate font-medium">{h.title}</p>
           <p className="text-sm text-ink-soft">{[`${h.problemCount}문제`, dueLabel(h.dueDate)].filter(Boolean).join(" · ")}</p>
         </div>
-        <div className="flex items-center gap-4 text-sm tabular-nums">
-          <span className={h.studentCount && h.submittedCount === h.studentCount ? "text-good" : "text-ink-soft"}>
-            낸 학생 {h.submittedCount}/{h.studentCount}
-          </span>
-          <span className="w-16 text-right text-ink-soft">{rate === null ? "－" : `정답 ${rate}%`}</span>
-        </div>
+        <StatusBadge
+          status={allIn ? "good" : h.submittedCount ? "accent" : "gray"}
+          label={allIn ? "모두 냄" : h.submittedCount ? "내는 중" : "아직 안 냄"}
+          right={
+            <>
+              {h.submittedCount}/{h.studentCount}명{rate !== null && <span className="text-ink-faint">· 정답 {rate}%</span>}
+            </>
+          }
+        />
       </Link>
     </li>
   );

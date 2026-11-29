@@ -10,6 +10,7 @@ import { bankOutline } from "@/lib/problems";
 import DeleteHomework from "./DeleteHomework";
 import EditProblems from "./EditProblems";
 import MarkGrid from "./MarkGrid";
+import IconAlert from "@/components/ui/IconAlert";
 
 export const metadata: Metadata = { title: "숙제 현황 · 수원메가스터디" };
 
@@ -52,9 +53,9 @@ export default async function HomeworkDetail({ params, searchParams }: PageProps
           </div>
         </div>
         {isNew && (
-          <p className="mt-3 rounded-xl bg-accent-soft px-4 py-3 text-sm">
-            숙제를 냈어요. 학생이 로그인하면 &lsquo;숙제&rsquo;에서 바로 풀 수 있어요.
-          </p>
+          <IconAlert tone="good" title="숙제를 냈어요" className="mt-3">
+            학생이 로그인하면 &lsquo;숙제&rsquo;에서 바로 풀 수 있어요.
+          </IconAlert>
         )}
       </div>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { IconArrow } from "@/components/Icons";
+import { IconArrow, IconClipboard } from "@/components/Icons";
 import { listDrafts, type Draft } from "@/lib/hwDraft";
 import { addDays, todaySeoul } from "@/lib/hwFormat";
 import { renderProblemHtml } from "@/lib/mathText";
@@ -11,6 +11,7 @@ import { missingSchema } from "@/lib/schemaCheck";
 import DraftCard, { type DraftView } from "./DraftCard";
 import DraftMaker from "./DraftMaker";
 import DecidedList from "./DecidedList";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "숙제 초안 · 수원메가스터디" };
 // AI로 채우기가 문제 4개를 동시에 만드는 동안 기다린다 (문제 만들기 화면과 같은 한도)
@@ -81,7 +82,9 @@ export default async function DraftsPage() {
           <span className="text-sm text-ink-soft">{pending.length}명</span>
         </div>
         {!pending.length ? (
-          <p className="card text-sm text-ink-soft">검토할 초안이 없어요. 위에서 학생을 골라 초안을 만들어 주세요.</p>
+          <EmptyState compact icon={<IconClipboard />} title="검토할 초안이 없어요">
+            위에서 학생을 골라 초안을 만들어 주세요.
+          </EmptyState>
         ) : (
           <div className="space-y-3">
             {pending.map((d) => (

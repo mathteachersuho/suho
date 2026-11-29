@@ -6,6 +6,7 @@ import { requireStudent } from "@/lib/session";
 import { wrongNotes } from "@/lib/study";
 import { parseWrongQuery } from "@/lib/wrongGroups";
 import StudyCard from "../study/StudyCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 export const metadata: Metadata = { title: "오답노트 · 수원메가스터디" };
 
@@ -23,13 +24,9 @@ export default async function WrongNotes({ searchParams }: PageProps<"/student/w
       </div>
 
       {!items.length ? (
-        <div className="card flex flex-col items-center py-12 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2 text-ink-soft">
-            <IconNote className="h-5 w-5" />
-          </span>
-          <p className="mt-3 font-semibold">아직 틀린 문제가 없어요</p>
-          <p className="text-sm text-ink-soft">숙제에서 틀린 문제가 생기면 여기에 모여요.</p>
-        </div>
+        <EmptyState icon={<IconNote />} title="아직 틀린 문제가 없어요">
+          숙제에서 틀린 문제가 생기면 여기에 모여요.
+        </EmptyState>
       ) : (
         <WrongSections
           items={items}

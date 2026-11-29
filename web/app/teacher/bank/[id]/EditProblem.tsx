@@ -15,6 +15,7 @@ import RichEditor from "../../create/RichEditor";
 import AnswerFramePreview from "@/components/AnswerFramePreview";
 import { usePreview } from "../../create/usePreview";
 import { updateProblemAction } from "../actions";
+import IconAlert from "@/components/ui/IconAlert";
 
 type Body = { question: string; answer: string; solution: string };
 
@@ -85,9 +86,9 @@ export default function EditProblem({
       </div>
 
       {homework > 0 && (
-        <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm text-ink-soft">
-          이 문제는 숙제 {homework}개에 들어 있어요. 고치면 그 숙제에도 고친 내용이 보여요. 이미 채점된 결과는 바뀌지 않아요.
-        </p>
+        <IconAlert tone="warn" title={`이 문제는 숙제 ${homework}개에 들어 있어요`}>
+          고치면 그 숙제에도 고친 내용이 보여요. 이미 채점된 결과는 바뀌지 않아요.
+        </IconAlert>
       )}
 
       <section className="card space-y-4">
