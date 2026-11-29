@@ -11,7 +11,7 @@ import DeleteHomework from "./DeleteHomework";
 import EditProblems from "./EditProblems";
 import MarkGrid from "./MarkGrid";
 
-export const metadata: Metadata = { title: "숙제 현황 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 현황 · 수원메가스터디" };
 
 export default async function HomeworkDetail({ params, searchParams }: PageProps<"/teacher/homework/[hwId]">) {
   const { hwId } = await params;
@@ -33,7 +33,7 @@ export default async function HomeworkDetail({ params, searchParams }: PageProps
         </Link>
         <div className="mt-2 flex flex-wrap items-end gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">{hw.title}</h1>
+            <h1 className="page-title">{hw.title}</h1>
             <p className="mt-1 text-sm text-ink-soft">
               {[hw.classId, `${problems.length}문제`, dueLabel(hw.dueDate), `낸 학생 ${submitted}/${students.length}`].filter(Boolean).join(" · ")}
             </p>

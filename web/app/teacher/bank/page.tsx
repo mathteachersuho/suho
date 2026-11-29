@@ -44,7 +44,7 @@ export default async function BankPage({ searchParams }: { searchParams: SP }) {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="eyebrow">Problem bank</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">문제 은행</h1>
+          <h1 className="mt-1 page-title">문제 은행</h1>
           <p className="mt-1 text-sm text-ink-soft">문제를 골라 담은 뒤 아래 막대에서 학습지를 만들어 인쇄하세요.</p>
         </div>
         <div className="flex flex-wrap gap-2">

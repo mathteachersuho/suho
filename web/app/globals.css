@@ -1,47 +1,77 @@
 @import "tailwindcss";
 
-/* 차분한 무채색 + 인디고 포인트. 휴대폰이 다크 모드면 자동으로 어두운 화면 */
+/* =====================================================================
+   디자인 토큰 (색·그림자·모서리). 앱 전체 색은 여기서만 바꾼다.
+   - 밝은 화면이 기본. 오른쪽 아래 작은 버튼(ThemeToggle)으로 어두운 화면을 고를 수 있고,
+     고르지 않았으면 휴대폰·PC 설정(다크 모드)을 따른다. 고른 값은 <html data-theme>에 붙는다.
+   - 포인트 색(--accent)은 선생님 화면은 보라빛 파랑, 학생 화면은 하늘색 (아래 [data-role]).
+   ===================================================================== */
 :root {
-  color-scheme: light dark;
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --surface-2: #f1f2f5;
-  --ink: #0e1220;
-  --ink-soft: #535a6d;
-  --ink-faint: #868c9c;
-  --line: #e4e6ec;
-  --accent: #4f46e5;
-  --accent-strong: #4338ca;
-  --accent-soft: #eef0ff;
+  color-scheme: light;
+  --bg: #f7f8fc; /* 화면 바탕: 아주 옅은 흰색 */
+  --surface: #ffffff; /* 카드·입력칸 */
+  --surface-2: #f2f4f9; /* 살짝 들어간 칸, 마우스 올렸을 때 */
+  --ink: #1d2230; /* 기본 글자: 진한 회색 */
+  --ink-soft: #565e72; /* 설명 글자 */
+  --ink-faint: #8a91a3; /* 흐린 글자 */
+  --line: #e5e8f0; /* 얇은 테두리 */
+  --accent: #5157d8; /* 포인트 색 하나 */
+  --accent-strong: #4045c2;
+  --accent-soft: #eef0fd;
   --good: #0f9f6e;
+  --good-soft: #e8f7f0;
   --bad: #e5484d;
   --bad-soft: #fff0f0;
-  --warn: #d99100;
-  --warn-soft: #fff8e6;
+  --warn: #c98300;
+  --warn-soft: #fff7e3;
+  /* 바탕에 은은하게 번지는 파랑·보라 */
+  --glow-1: rgb(120 150 255 / 0.16);
+  --glow-2: rgb(170 130 255 / 0.13);
+  --glow-3: rgb(110 200 255 / 0.12);
+  --shadow-card: 0 1px 2px rgb(20 28 60 / 0.04), 0 6px 20px -8px rgb(20 28 60 / 0.08);
+  --shadow-pop: 0 2px 6px rgb(20 28 60 / 0.06), 0 16px 40px -12px rgb(20 28 60 / 0.18);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0d14;
-    --surface: #131622;
-    --surface-2: #1b1f2e;
-    --ink: #eef0f6;
-    --ink-soft: #b0b6c6;
-    --ink-faint: #7f8597;
-    --line: #262b3b;
-    --accent: #7c74ff;
-    --accent-strong: #948dff;
-    --accent-soft: #1f1d3f;
-    --good: #34d399;
-    --bad: #ff6b6f;
-    --bad-soft: #2a1517;
-    --warn: #f5c04a;
-    --warn-soft: #2a2312;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f17;
+  --surface: #151825;
+  --surface-2: #1d2131;
+  --ink: #eceef5;
+  --ink-soft: #b1b7c7;
+  --ink-faint: #7f8698;
+  --line: #272c3d;
+  --accent: #8b8fff;
+  --accent-strong: #a3a6ff;
+  --accent-soft: #23244a;
+  --good: #34d399;
+  --good-soft: #12271f;
+  --bad: #ff6b6f;
+  --bad-soft: #2a1517;
+  --warn: #f5c04a;
+  --warn-soft: #2a2312;
+  --glow-1: rgb(90 110 255 / 0.10);
+  --glow-2: rgb(150 100 255 / 0.08);
+  --glow-3: rgb(60 160 255 / 0.06);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+/* 학생 화면 포인트 색: 하늘색 (선생님 화면과 구별) */
+[data-role="student"] {
+  --accent: #0b84c4;
+  --accent-strong: #0a6fa6;
+  --accent-soft: #e6f4fc;
+}
+:root[data-theme="dark"] [data-role="student"] {
+  --accent: #4cc3f5;
+  --accent-strong: #7dd3fc;
+  --accent-soft: #102a3a;
 }
 
 /* 인쇄할 때는 다크 모드여도 흰 종이에 검은 글자 */
 @media print {
-  :root {
+  :root,
+  :root[data-theme] {
     color-scheme: light;
     --bg: #ffffff;
     --surface: #ffffff;
@@ -53,10 +83,13 @@
     --accent: #4f46e5;
     --accent-soft: #eef0ff;
     --good: #0f9f6e;
+    --good-soft: #e8f7f0;
     --bad: #e5484d;
     --bad-soft: #fff0f0;
     --warn: #d99100;
     --warn-soft: #fff8e6;
+    --shadow-card: none;
+    --shadow-pop: none;
   }
 }
 
@@ -72,10 +105,13 @@
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
 }
 
@@ -92,31 +128,90 @@ body {
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
+/* 바탕의 옅은 파랑·보라 번짐 (화면에 고정, 글자 뒤에 깔림) */
+@media screen {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 8% -8%, var(--glow-1), transparent 65%),
+      radial-gradient(760px 520px at 98% 4%, var(--glow-2), transparent 65%),
+      radial-gradient(900px 600px at 70% 110%, var(--glow-3), transparent 65%);
+  }
+}
 
+/* ---------- 버튼: 주 버튼(진한 알약) / 보조 버튼(테두리 알약) ---------- */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-4.5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
 }
+/* 주 버튼: 화면에서 가장 중요한 한 가지 (저장, 내기, 만들기) */
 @utility btn-main {
-  @apply btn bg-ink text-bg hover:opacity-90;
+  @apply btn bg-ink text-bg shadow-sm hover:opacity-90;
 }
+/* 포인트 색 버튼: 꼭 눈에 띄어야 할 때만 */
 @utility btn-accent {
-  @apply btn bg-accent text-white hover:bg-accent-strong;
+  @apply btn bg-accent text-white shadow-sm hover:bg-accent-strong;
 }
+/* 보조 버튼: 나머지 (취소, 보기, 고치기) */
 @utility btn-soft {
-  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+  @apply btn border border-line bg-surface text-ink hover:border-ink-faint/40 hover:bg-surface-2;
 }
 @utility btn-danger {
   @apply btn border border-line bg-surface text-bad hover:bg-bad-soft;
 }
+
+/* ---------- 입력칸 ---------- */
 /* 휴대폰에서는 16px: 그보다 작으면 아이폰이 입력할 때 화면을 확대한다 */
 @utility field {
   @apply w-full rounded-xl border border-line bg-surface px-3.5 py-2.5 text-base text-ink sm:text-[15px] outline-none transition placeholder:text-ink-faint focus:border-accent focus:ring-4 focus:ring-accent/15;
 }
+
+/* ---------- 카드: 흰 바탕 + 얇은 테두리 + 둥근 모서리 + 옅은 그림자 ---------- */
 @utility card {
-  @apply rounded-2xl border border-line bg-surface p-5 sm:p-6;
+  @apply rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6;
 }
+
+/* ---------- 글자 ---------- */
+/* 쪽 제목 위 작은 글씨 (예: "Problem bank") */
 @utility eyebrow {
-  @apply text-xs font-semibold uppercase tracking-[0.08em] text-ink-faint;
+  @apply text-[13px] font-semibold tracking-normal text-accent;
+}
+/* 쪽 제목 */
+@utility page-title {
+  @apply text-[1.75rem] leading-tight font-semibold tracking-[-0.025em] text-ink sm:text-[2rem];
+}
+
+/* ---------- 상태 라벨: 작은 알약 ---------- */
+@utility pill {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+}
+@utility pill-gray {
+  @apply pill bg-surface-2 text-ink-soft;
+}
+@utility pill-accent {
+  @apply pill bg-accent-soft text-accent;
+}
+@utility pill-good {
+  @apply pill bg-good-soft text-good;
+}
+@utility pill-bad {
+  @apply pill bg-bad-soft text-bad;
+}
+@utility pill-warn {
+  @apply pill bg-warn-soft text-warn;
+}
+
+/* 문제·수식 글자는 조금 크게 (작게 쓰는 곳은 text-sm 등이 이긴다. 학습지 종이는 그대로) */
+@layer base {
+  .problem-body {
+    font-size: 1.0625rem;
+  }
+  .sheet-page .problem-body {
+    font-size: inherit;
+  }
 }
 
 /* ---------- 문제 글자 (수식, 표, 그림) ---------- */

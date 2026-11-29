@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconArrow, IconChart } from "@/components/Icons";
 import { listStudents } from "@/lib/students";
 
-export const metadata: Metadata = { title: "리포트 · 수학클래스룸" };
+export const metadata: Metadata = { title: "리포트 · 수원메가스터디" };
 
 export default async function ReportHome() {
   const students = await listStudents();
@@ -14,7 +14,7 @@ export default async function ReportHome() {
     <div className="space-y-6">
       <div>
         <p className="eyebrow">Reports</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">학부모 리포트</h1>
+        <h1 className="mt-1 page-title">학부모 리포트</h1>
         <p className="mt-1 text-sm text-ink-soft">학생을 고르면 시험 점수를 넣고, 기간을 정해 리포트를 만들어 인쇄할 수 있어요.</p>
       </div>
       {!students.length ? (

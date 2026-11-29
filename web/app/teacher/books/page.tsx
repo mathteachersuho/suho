@@ -16,7 +16,7 @@ export default async function BooksPage() {
     <div className="space-y-6 pb-16">
       <div>
         <p className="eyebrow">Textbooks</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">교재</h1>
+        <h1 className="mt-1 page-title">교재</h1>
         <p className="mt-1 text-sm text-ink-soft">
           교재 PDF를 통째로 올려 두고, 쪽 번호를 넣어 틀린 문제를 네모로 고르면 바로 유사문제를 만들어요. 한 번 만든 문제는 기억해 두었다가 다시 보여 줘요.
         </p>

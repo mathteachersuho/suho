@@ -5,7 +5,7 @@ import { dueStudents } from "@/lib/review";
 import { listStudents } from "@/lib/students";
 import NewHomework from "./NewHomework";
 
-export const metadata: Metadata = { title: "숙제 내기 · 수학클래스룸" };
+export const metadata: Metadata = { title: "숙제 내기 · 수원메가스터디" };
 
 /** ?mode=weak 학생마다 약한 유형, ?s=학생 골라 두기, ?due=1 오늘 복습할 학생을 골라 두고 바로 찾기 */
 export default async function NewHomeworkPage({ searchParams }: PageProps<"/teacher/homework/new">) {

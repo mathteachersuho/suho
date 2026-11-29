@@ -4,7 +4,7 @@ import { getProblemForEdit } from "@/lib/problems";
 import { listTaxonomy } from "@/lib/taxonomy";
 import EditProblem from "./EditProblem";
 
-export const metadata: Metadata = { title: "문제 고치기 · 수학클래스룸" };
+export const metadata: Metadata = { title: "문제 고치기 · 수원메가스터디" };
 
 // AI로 고치기가 수십 초 걸릴 수 있어서 넉넉하게
 export const maxDuration = 120;

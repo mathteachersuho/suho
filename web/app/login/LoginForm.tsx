@@ -16,7 +16,7 @@ export default function LoginForm() {
 
   return (
     <div>
-      <div role="tablist" className="mb-5 grid grid-cols-2 rounded-xl bg-surface-2 p-1 text-sm">
+      <div role="tablist" className="mb-5 grid grid-cols-2 rounded-full bg-surface-2 p-1 text-sm">
         {(
           [
             ["student", "학생"],
@@ -29,7 +29,7 @@ export default function LoginForm() {
             aria-selected={who === key}
             type="button"
             onClick={() => setWho(key)}
-            className={`rounded-lg py-2 font-semibold transition ${
+            className={`rounded-full py-2 font-semibold transition ${
               who === key ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
             }`}
           >

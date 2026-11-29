@@ -3,7 +3,7 @@ import { listErrors, type ErrorRow } from "@/lib/errorLog";
 import { listStudents } from "@/lib/students";
 import { markSeenAction } from "./actions";
 
-export const metadata: Metadata = { title: "오류 기록 · 수학클래스룸" };
+export const metadata: Metadata = { title: "오류 기록 · 수원메가스터디" };
 
 const seoul = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
@@ -39,7 +39,7 @@ export default async function ErrorsPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Errors</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">오류 기록</h1>
+          <h1 className="mt-1 page-title">오류 기록</h1>
           <p className="mt-1 text-sm text-ink-soft">학생·선생님 화면에서 난 오류가 자동으로 모여요. 60일이 지나면 저절로 지워져요.</p>
         </div>
         {unseen > 0 && (

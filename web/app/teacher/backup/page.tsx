@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { IconDownload } from "@/components/Icons";
 import { backupAge, backupCounts } from "@/lib/backup";
 
-export const metadata: Metadata = { title: "데이터 백업 · 수학클래스룸" };
+export const metadata: Metadata = { title: "데이터 백업 · 수원메가스터디" };
 
 const seoul = (iso: string) =>
   new Intl.DateTimeFormat("ko-KR", {
@@ -19,7 +19,7 @@ export default async function BackupPage() {
     <div className="space-y-6">
       <div>
         <p className="eyebrow">Backup</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="mt-1 page-title">
           데이터 백업
         </h1>
         <p className="mt-1 text-sm text-ink-soft">

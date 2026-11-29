@@ -7,7 +7,7 @@ import { wrongNotes } from "@/lib/study";
 import { parseWrongQuery } from "@/lib/wrongGroups";
 import StudyCard from "../study/StudyCard";
 
-export const metadata: Metadata = { title: "오답노트 · 수학클래스룸" };
+export const metadata: Metadata = { title: "오답노트 · 수원메가스터디" };
 
 export default async function WrongNotes({ searchParams }: PageProps<"/student/wrong">) {
   const me = await requireStudent();
@@ -18,7 +18,7 @@ export default async function WrongNotes({ searchParams }: PageProps<"/student/w
     <div className="space-y-6">
       <div>
         <p className="eyebrow">Wrong notes</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight">오답노트</h1>
+        <h1 className="mt-1 page-title">오답노트</h1>
         <p className="mt-1 text-sm text-ink-soft">숙제에서 틀린 문제와 선생님이 어려움으로 표시한 문제를 모았어요. 다시 풀어 보고, 비슷한 문제로 한 번 더 연습해요.</p>
       </div>
 

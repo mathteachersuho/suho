@@ -14,46 +14,36 @@ export default async function LoginPage() {
   if (s) redirect(s.role === "teacher" ? "/teacher" : "/student");
   return (
     <main className="grid flex-1 lg:grid-cols-[1.1fr_1fr]">
-      {/* 왼쪽 소개 (넓은 화면에서만) */}
-      <section className="relative hidden overflow-hidden bg-[#0b0d14] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+      {/* 왼쪽 소개 (넓은 화면에서만): 밝은 바탕에 옅은 파랑·보라 번짐 */}
+      <section className="relative hidden overflow-hidden border-r border-line/70 p-12 lg:flex lg:flex-col lg:justify-between">
         <div
           aria-hidden="true"
-          className="absolute inset-0 opacity-60"
+          className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(600px 400px at 15% 10%, rgba(124,116,255,.35), transparent 60%), radial-gradient(500px 400px at 90% 90%, rgba(56,189,248,.18), transparent 60%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)",
-            backgroundSize: "44px 44px",
+              "radial-gradient(520px 420px at 12% 8%, var(--glow-1), transparent 65%), radial-gradient(520px 460px at 88% 92%, var(--glow-2), transparent 65%), radial-gradient(420px 360px at 70% 30%, var(--glow-3), transparent 65%)",
           }}
         />
         <div className="relative">
-          <span className="inline-flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-lg font-bold text-[#0b0d14]">Σ</span>
-            <span className="text-lg font-bold">수학클래스룸</span>
-          </span>
+          <Logo size={32} />
         </div>
         <div className="relative max-w-md">
-          <h2 className="text-4xl leading-tight font-bold tracking-tight">
+          <p className="eyebrow">수학 숙제 · 오답 관리</p>
+          <h2 className="mt-3 text-[2.6rem] leading-[1.15] font-semibold tracking-[-0.03em] text-ink">
             틀린 문제가
             <br />
-            <span className="bg-gradient-to-r from-[#a5a0ff] to-[#7dd3fc] bg-clip-text text-transparent">실력이 되는 곳</span>
+            <span className="text-accent">실력이 되는 곳</span>
           </h2>
-          <ul className="mt-10 space-y-5">
+          <ul className="mt-10 space-y-3">
             {POINTS.map(([t, d]) => (
-              <li key={t} className="border-l border-white/20 pl-4">
-                <p className="font-semibold">{t}</p>
-                <p className="text-sm text-white/60">{d}</p>
+              <li key={t} className="rounded-2xl border border-line bg-surface/70 px-5 py-4 shadow-card backdrop-blur">
+                <p className="font-semibold text-ink">{t}</p>
+                <p className="mt-0.5 text-sm text-ink-soft">{d}</p>
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/40">© 수학클래스룸</p>
+        <p className="relative text-xs text-ink-faint">© 수원메가스터디</p>
       </section>
 
       {/* 오른쪽 로그인 */}
@@ -62,7 +52,7 @@ export default async function LoginPage() {
           <div className="mb-8 lg:hidden">
             <Logo />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">로그인</h1>
+          <h1 className="page-title">로그인</h1>
           <p className="mt-1 mb-6 text-sm text-ink-soft">선생님께 받은 아이디로 들어오세요.</p>
           <LoginForm />
           <p className="mt-6 text-xs text-ink-faint">아이디나 비밀번호를 잊었다면 선생님께 새 비밀번호를 받으세요.</p>

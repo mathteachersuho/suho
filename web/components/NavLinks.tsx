@@ -12,15 +12,15 @@ export default function NavLinks({ items }: { items: NavItem[] }) {
     .filter((it) => it.href && (path === it.href || path.startsWith(it.href + "/")))
     .sort((a, b) => b.href!.length - a.href!.length)[0]?.href;
   return (
-    <nav className="-mx-1 flex w-full gap-1 overflow-x-auto pb-2 sm:mx-0 sm:w-auto sm:pb-0">
+    <nav className="-mx-1 flex w-full gap-0.5 overflow-x-auto pb-2 sm:mx-0 sm:w-auto sm:pb-0">
       {items.map((it) =>
         it.href ? (
           <Link
             key={it.label}
             href={it.href}
             aria-current={it.href === active ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              it.href === active ? "bg-surface-2 text-ink" : "text-ink-soft hover:bg-surface-2 hover:text-ink"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+              it.href === active ? "bg-accent-soft text-accent" : "text-ink-soft hover:bg-surface-2 hover:text-ink"
             }`}
           >
             {it.icon}
@@ -31,7 +31,7 @@ export default function NavLinks({ items }: { items: NavItem[] }) {
           <span
             key={it.label}
             title="곧 열려요"
-            className="inline-flex cursor-default items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-ink-faint"
+            className="inline-flex cursor-default items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-faint"
           >
             {it.icon}
             {it.label}

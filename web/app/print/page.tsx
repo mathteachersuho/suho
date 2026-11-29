@@ -5,7 +5,7 @@ import { renderProblemHtml } from "@/lib/mathText";
 import { requireTeacher } from "@/lib/session";
 import Sheet, { type SheetItem, type SheetSet } from "./Sheet";
 
-export const metadata: Metadata = { title: "학습지 · 수학클래스룸" };
+export const metadata: Metadata = { title: "학습지 · 수원메가스터디" };
 
 const MAX = 60;
 const list = (raw: string | string[] | undefined) => [...new Set((Array.isArray(raw) ? raw.join(",") : raw || "").split(",").map((s) => s.trim()).filter(Boolean))];

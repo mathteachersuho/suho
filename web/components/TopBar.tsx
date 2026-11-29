@@ -8,18 +8,32 @@ import NavLinks from "./NavLinks";
 export type NavItem = { label: string; icon?: React.ReactNode; href?: string; dot?: boolean };
 
 const SIDE_BTN =
-  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
+  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink";
 
-/** 화면 위쪽 막대: 앱 이름, 메뉴, (비밀번호 바꾸기), 나가기 버튼 */
-export default function TopBar({ items, who, passwordHref }: { items: NavItem[]; who: string; passwordHref?: string }) {
+/**
+ * 화면 위쪽 막대: 로고, 선생님/학생 라벨, 메뉴, (비밀번호 바꾸기), 나가기 버튼.
+ * role 라벨은 포인트 색으로 칠해져서 선생님 화면(보라빛 파랑)과 학생 화면(하늘색)이 한눈에 구별된다.
+ */
+export default function TopBar({
+  items,
+  who,
+  role,
+  passwordHref,
+}: {
+  items: NavItem[];
+  who: string;
+  role: "teacher" | "student";
+  passwordHref?: string;
+}) {
   return (
-    <header className="print:hidden sticky top-0 z-10 border-b border-line bg-surface/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 sm:h-16 sm:py-0">
-        <Link href="/" aria-label="처음으로">
+    <header className="print:hidden sticky top-0 z-10 border-b border-line/70 bg-surface/75 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-3 sm:h-16 sm:py-0">
+        <Link href="/" aria-label="처음으로" className="flex items-center gap-2">
           <Logo size={26} />
+          <span className="pill-accent">{role === "teacher" ? "선생님" : "학생"}</span>
         </Link>
         <div className="ml-auto flex items-center gap-1 sm:gap-2 sm:order-last">
-          <span className="hidden text-sm text-ink-soft sm:inline">{who}</span>
+          {role === "student" && <span className="hidden px-1 text-sm text-ink-soft sm:inline">{who}</span>}
           {passwordHref && (
             <Link href={passwordHref} className={SIDE_BTN}>
               <IconKey />

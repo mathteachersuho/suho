@@ -80,7 +80,7 @@ export default function EditProblem({
             <IconArrow className="h-4 w-4 rotate-180" />
             문제 은행
           </Link>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight">문제 고치기</h1>
+          <h1 className="mt-1 page-title">문제 고치기</h1>
         </div>
       </div>
 
