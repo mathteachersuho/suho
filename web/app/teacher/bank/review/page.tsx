@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrow, IconCheck, IconNote, IconSparkle } from "@/components/Icons";
-import { currentGuide, listItems, listRuns, listSkipped, RUN_SIZES, type Item, type Run } from "@/lib/bankReview";
+import { after } from "next/server";
+import { claimStaleRun, currentGuide, processRun, listItems, listRuns, listSkipped, RUN_SIZES, type Item, type Run } from "@/lib/bankReview";
 import { KINDS, type Content } from "@/lib/bankReviewCore";
 import { renderProblemHtml } from "@/lib/mathText";
 import { missingSchema } from "@/lib/schemaCheck";
+import { requestOrigin } from "@/lib/origin";
+import { safe } from "@/lib/dashboard";
 import ItemCard, { type ItemView } from "./ItemCard";
 import RunPanel, { type RunView } from "./RunPanel";
 import UnskipButton from "./UnskipButton";
@@ -69,6 +72,12 @@ export default async function BankReviewPage() {
         <p className="card text-sm text-ink-soft">자동 점검을 쓰려면 Supabase에서 db/schema.sql 을 한 번 다시 실행해 주세요.</p>
       </div>
     );
+  // 멈춰 있던 점검(이어 가기 호출이 끊긴 것)은 이 화면을 열면 저절로 이어 간다
+  const resumed = await safe(claimStaleRun, null);
+  if (resumed) {
+    const o = await requestOrigin();
+    after(() => processRun(resumed, o));
+  }
   const [guide, runs, pending, auto, skipped] = await Promise.all([currentGuide(), listRuns(8), listItems("pending", 60), listItems("auto", 40), listSkipped()]);
   const latest = runs[0] ?? null;
 
