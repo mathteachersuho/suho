@@ -5,6 +5,10 @@ import { backupDue } from "@/lib/backup";
 import { missingSchema } from "@/lib/schemaCheck";
 import { requireTeacher } from "@/lib/session";
 
+// 선생님 화면은 모두 로그인한 선생님에게 그때그때 DB를 읽어 보여 준다. 빌드 때 미리 만들지 않는다
+// (미리 만들려다 DB를 기다리느라 빌드가 60초 한도를 넘겨 배포가 실패한 적이 있다)
+export const dynamic = "force-dynamic";
+
 export default async function TeacherLayout({ children }: LayoutProps<"/teacher">) {
   await requireTeacher();
   const [due, missing] = await Promise.all([backupDue().catch(() => false), missingSchema().catch(() => [] as string[])]);
