@@ -1,23 +1,17 @@
 "use server";
 
 import { after } from "next/server";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { approveItem, processRun, rejectItem, RUN_SIZES, saveGuide, setSkip, startRun, stopRun, undoItem } from "@/lib/bankReview";
 import { isKind, type Content } from "@/lib/bankReviewCore";
 import { requireTeacher } from "@/lib/session";
 import { reportError } from "@/lib/reportError";
+import { requestOrigin } from "@/lib/origin";
 
 type Res = { ok: true; note?: string } | { ok: false; error: string; changed?: boolean };
 const sid = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 80) : "");
 const PATH = "/teacher/bank/review";
 
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 async function guarded(place: string, f: () => Promise<Res>): Promise<Res> {
   await requireTeacher();
@@ -38,7 +32,7 @@ export async function startRunAction(size: number): Promise<Res> {
     const r = await startRun("manual", n);
     if (!r.ok) return r;
     if (!r.total) return { ok: true, note: "점검할 문제가 없어요. 모두 최근에 지금 기준으로 봤어요." };
-    const o = await origin();
+    const o = await requestOrigin();
     after(() => processRun(r.runId, o));
     return { ok: true, note: r.resumed ? "멈춰 있던 점검을 이어서 해요." : `${r.total}문제 점검을 시작했어요. 이 화면을 닫아도 계속돼요.` };
   });

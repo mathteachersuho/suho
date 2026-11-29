@@ -153,7 +153,7 @@ export async function startRun(trigger: "manual" | "cron", size: number): Promis
   if (running) {
     const r = toRun(running);
     if (!r.stale) return { ok: false, error: "이미 점검 중이에요. 끝날 때까지 기다리거나 멈춘 뒤 다시 시작해 주세요." };
-    await sql`update review_runs set beat_at = now() where run_id = ${r.runId}`;
+    await sql`update review_runs set beat_at = now(), note = '' where run_id = ${r.runId}`;
     return { ok: true, runId: r.runId, resumed: true, total: r.total };
   }
   const guide = await currentGuide();
@@ -253,11 +253,27 @@ export async function kick(origin: string, runId: string) {
       body: JSON.stringify({ runId }),
       signal: AbortSignal.timeout(20_000),
     });
-    if (!res.ok) throw new Error(`이어 가기 호출 실패 ${res.status}`);
+    if (res.ok) return;
+    // 508: Vercel 이 "스스로 계속 부른다"며 고리를 끊은 것. 고장이 아니라 쉬었다 이어 가면 되므로 오류로 올리지 않는다.
+    if (res.status !== 508) await safeReport("문제 은행 자동 점검 이어 가기", new Error(`이어 가기 호출 실패 ${res.status}`));
   } catch (e) {
-    // 못 부르면 점검이 멈춘 채로 남고, 화면의 '이어서 하기'나 다음 주 자동 점검이 이어 간다
     await safeReport("문제 은행 자동 점검 이어 가기", e);
   }
+  // 못 불렀으면 바로 '멈춤'으로 표시해 둔다. 선생님이 첫 화면이나 점검 화면을 열면 저절로 이어 가고,
+  // 아무도 안 열면 다음 날 자동 점검이 이어 간다.
+  await db()`
+    update review_runs set beat_at = now() - interval '1 hour', note = '잠깐 쉬는 중이에요. 화면을 열면 남은 문제부터 이어서 봐요.'
+    where run_id = ${runId} and status = 'running'`.catch(() => {});
+}
+
+/** 멈춰 있는 점검이 있으면 다시 '점검 중'으로 잡고 그 번호를 돌려준다 (선생님이 화면을 열 때). 일은 부른 쪽이 after 로 processRun */
+export async function claimStaleRun(): Promise<string | null> {
+  const [row] = await db()`
+    update review_runs set beat_at = now(), note = ''
+    where run_id = (select run_id from review_runs where status = 'running' order by started_at desc limit 1)
+      and beat_at < now() - make_interval(secs => ${STALE_MS / 1000})
+    returning run_id`;
+  return row ? (row.run_id as string) : null;
 }
 
 /* ---------------- 묶음 하나 점검 ---------------- */

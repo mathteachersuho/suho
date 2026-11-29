@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { after } from "next/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -15,7 +16,8 @@ import {
 } from "@/components/Icons";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusBadge from "@/components/ui/StatusBadge";
-import { pendingCount } from "@/lib/bankReview";
+import { claimStaleRun, pendingCount, processRun } from "@/lib/bankReview";
+import { requestOrigin } from "@/lib/origin";
 import { safe, teacherDashboard } from "@/lib/dashboard";
 import { unseenErrors } from "@/lib/errorLog";
 import { listHomeworkByClass, type ClassHomework } from "@/lib/homework";
@@ -24,6 +26,8 @@ import { dayLabel, dueLabel } from "@/lib/hwFormat";
 import { dueStudents } from "@/lib/review";
 
 export const metadata: Metadata = { title: "처음 화면 · 수원메가스터디" };
+// 멈춰 있던 문제 자동 점검을 이 화면이 뒤에서(after) 이어 갈 수 있게 (점검 화면과 같은 한도)
+export const maxDuration = 300;
 
 /**
  * 선생님 첫 화면: 로그인하면 바로 보이는 업무 모음.
@@ -35,6 +39,12 @@ export default async function TeacherHome() {
   const drafts = await safe(pendingDraftCount, 0);
   const reviewDue = await safe(dueStudents, new Map<string, number>());
   const checks = await safe(pendingCount, 0);
+  // 문제 자동 점검이 중간에 끊겨 멈춰 있으면, 첫 화면을 여는 김에 뒤에서 이어 간다 (화면은 기다리지 않음)
+  const resumed = await safe(claimStaleRun, null);
+  if (resumed) {
+    const o = await requestOrigin();
+    after(() => processRun(resumed, o));
+  }
   const errors = await safe(unseenErrors, 0);
   const recent = await safe(() => listHomeworkByClass(6), [] as ClassHomework[]);
   const { counts, toMark, overdue } = dash;
