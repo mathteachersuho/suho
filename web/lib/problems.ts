@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { taxonomyId, type TaxRow } from "./taxonomy";
 
 export type Problem = {
@@ -139,7 +139,7 @@ export async function getProblemForEdit(id: string) {
 
 /** 저장된 문제를 고친다. 분류가 유형표에 없으면 새로 넣는다. 숙제 기록은 그대로 둔다. */
 export async function updateProblem(id: string, e: ProblemEdit) {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const taxId = await taxonomyId(sql, e.cls);
     const rows = await sql`
       update problems set

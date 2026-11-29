@@ -1,6 +1,6 @@
 import "server-only";
 import type postgres from "postgres";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { answerTemplateWithValues, countSlots, gradeSlots, gradeText, toAnswer } from "./answerTemplate";
 import { gradeAnswer } from "./grade";
 import { isReason, type Reason } from "./hwFormat";
@@ -60,7 +60,7 @@ type NewHomework = {
 };
 
 export async function createHomework(input: NewHomework): Promise<{ ok: true; hwId: string } | { ok: false; error: string }> {
-  return db().begin((tx) => insertHomework(tx, input));
+  return tx((tx) => insertHomework(tx, input));
 }
 
 /** 숙제 하나를 넣는다 (이미 연 트랜잭션 안에서. 숙제 초안 승인처럼 다른 표와 함께 바꿀 때) */
@@ -184,8 +184,7 @@ export async function getHomework(hwId: string) {
  * 숙제 줄을 잠가서 학생 제출(for share)과 겹치지 않게 한다.
  */
 export async function setHomeworkProblems(hwId: string, problemIds: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
-  const sql = db();
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     const [h] = await tx`select 1 from homework where hw_id = ${hwId} for update`;
     if (!h) return { ok: false as const, error: "숙제를 찾지 못했어요." };
     const [done] = await tx`select 1 from hw_results where hw_id = ${hwId} limit 1`;
@@ -206,8 +205,7 @@ export async function deleteHomework(hwId: string) {
 /** 선생님이 O/X를 넣거나 고친다. 학생이 적은 답은 그대로 둔다. */
 export async function markResults(hwId: string, marks: { studentId: string; problemId: string; correct: Mark }[]) {
   if (!marks.length) return 0;
-  const sql = db();
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     await tx`select 1 from homework where hw_id = ${hwId} for share`; // 문제 고치기와 겹치지 않게
     // 이 숙제에 실제로 있는 학생·문제만
     const okS = new Set((await tx`select student_id from homework_students where hw_id = ${hwId}`).map((r) => r.student_id as string));
@@ -235,8 +233,7 @@ export async function markResults(hwId: string, marks: { studentId: string; prob
  */
 export async function tagResults(hwId: string, tags: { studentId: string; problemId: string; tags: HwTag[] }[]) {
   if (!tags.length) return 0;
-  const sql = db();
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     let n = 0;
     for (const t of tags) {
       const r = await tx`
@@ -253,8 +250,7 @@ export async function tagResults(hwId: string, tags: { studentId: string; proble
 /** 선생님이 틀린 이유를 고른다. 결과 줄이 있는 칸만 바뀐다. reason '' = 지우기 */
 export async function setReasons(hwId: string, list: { studentId: string; problemId: string; reason: Reason | "" }[]) {
   if (!list.length || !(await reasonReady())) return 0;
-  const sql = db();
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     let n = 0;
     for (const x of list) {
       const r = await tx`
@@ -300,8 +296,7 @@ export async function submitHomework(
   slots: Record<string, string[]> = {},
   shown?: string[],
 ): Promise<{ ok: true; correct: number; total: number } | { ok: false; error: string }> {
-  const sql = db();
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     const [mine] = await tx`select 1 from homework_students where hw_id = ${hwId} and student_id = ${studentId}`;
     if (!mine) return { ok: false as const, error: "받은 숙제가 아니에요." };
     // 같은 학생이 동시에 두 번 눌러도 한 번만 저장되게 이 학생의 줄을 잠근다
