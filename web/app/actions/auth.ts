@@ -6,6 +6,7 @@ import { sameSecret, verifyPassword } from "@/lib/password";
 import { clearFailures, lockedMinutes, loginRules, recordFailure } from "@/lib/loginGuard";
 import { getPasswordHash } from "@/lib/students";
 import { reportError } from "@/lib/reportError";
+import { withTimeout } from "@/lib/timeout";
 
 export type LoginState = { error?: string } | undefined;
 
@@ -19,18 +20,18 @@ export async function studentLogin(_: LoginState, form: FormData): Promise<Login
   if (!id || !pw) return { error: "아이디와 비밀번호를 모두 적어 주세요." };
   let hash: string | null = null;
   try {
-    const rules = await loginRules("student", id);
-    const locked = await lockedMinutes(rules);
+    const rules = await withTimeout(loginRules("student", id), 8000);
+    const locked = await withTimeout(lockedMinutes(rules), 8000);
     if (locked) return lockedMsg(locked);
-    hash = await getPasswordHash(id);
+    hash = await withTimeout(getPasswordHash(id), 8000);
     if (!hash || !(await verifyPassword(pw, hash))) {
-      await recordFailure(rules);
+      await withTimeout(recordFailure(rules), 8000);
       await slow();
       return { error: "아이디나 비밀번호가 맞지 않아요." };
     }
-    await clearFailures(rules);
+    await withTimeout(clearFailures(rules), 8000);
   } catch (e) {
-    await reportError("학생 로그인", e);
+    await withTimeout(reportError("학생 로그인", e), 3000).catch(() => {});
     return { error: "잠시 연결이 안 돼요. 조금 뒤에 다시 해 주세요." };
   }
   await createSession({ role: "student", studentId: id }, hash);
@@ -42,17 +43,17 @@ export async function teacherLogin(_: LoginState, form: FormData): Promise<Login
   const real = process.env.TEACHER_PASSWORD || "";
   if (!real) return { error: "선생님 비밀번호(TEACHER_PASSWORD)가 아직 설정되지 않았어요." };
   try {
-    const rules = await loginRules("teacher");
-    const locked = await lockedMinutes(rules);
+    const rules = await withTimeout(loginRules("teacher"), 8000);
+    const locked = await withTimeout(lockedMinutes(rules), 8000);
     if (locked) return lockedMsg(locked);
     if (!pw || !sameSecret(pw, real)) {
-      await recordFailure(rules);
+      await withTimeout(recordFailure(rules), 8000);
       await slow();
       return { error: "비밀번호가 맞지 않아요." };
     }
-    await clearFailures(rules);
+    await withTimeout(clearFailures(rules), 8000);
   } catch (e) {
-    await reportError("선생님 로그인", e);
+    await withTimeout(reportError("선생님 로그인", e), 3000).catch(() => {});
     return { error: "잠시 연결이 안 돼요. 조금 뒤에 다시 해 주세요." };
   }
   await createSession({ role: "teacher" });
