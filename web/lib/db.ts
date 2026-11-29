@@ -25,3 +25,16 @@ export function db() {
   globalForDb.lastUse = now;
   return globalForDb.sql;
 }
+
+/**
+ * 트랜잭션(여러 문장을 한 덩어리로). db().begin 대신 이것을 쓴다.
+ * - 다른 일이 잡고 있는 줄을 15초 넘게 기다리지 않고 실패한다 (예전에는 2분까지 기다려 화면이 멈춘 듯했다).
+ * - 서버가 트랜잭션 도중 잠들거나 꺼져 30초 넘게 아무것도 안 보내면 데이터베이스가 끊고 잡던 줄을 놓는다.
+ * 안에서는 반드시 넘겨받은 sql 만 쓴다 (db()를 또 부르면 다른 연결이라 같은 덩어리가 아니고, 연결이 모자라면 서로 기다리다 멈춘다).
+ */
+export function tx<T>(fn: (sql: postgres.TransactionSql) => Promise<T>): Promise<T> {
+  return db().begin(async (sql) => {
+    await sql`select set_config('lock_timeout', '15s', true), set_config('idle_in_transaction_session_timeout', '30s', true)`;
+    return fn(sql);
+  }) as Promise<T>;
+}

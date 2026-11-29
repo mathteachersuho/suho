@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { tx } from "./db";
 import { DRAFT_MAX } from "./hwDraft";
 
 /*
@@ -19,7 +19,7 @@ export async function addBookDrafts(assign: BookAssign[], title: string, dueDate
   const out: BookDraftResult = { added: [], skipped: [] };
   for (const a of assign) {
     type One = { reason: string } | { problems: number; appended: boolean; cut: number };
-    const r: One = await db().begin(async (tx): Promise<One> => {
+    const r: One = await tx(async (tx): Promise<One> => {
       const [s] = await tx`select 1 from students where student_id = ${a.studentId}`;
       if (!s) return { reason: "학생을 찾지 못했어요" };
       const found = await tx`select id, verified from problems where id = any(${a.problemIds})`;

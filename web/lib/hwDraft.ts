@@ -1,5 +1,5 @@
 import "server-only";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { insertHomework } from "./homework";
 import { weakPlan, type TypeKey } from "./weak";
 import { findSwap } from "./quick";
@@ -125,7 +125,7 @@ async function makeOne(studentId: string, batchId: string, input: MakeInput): Pr
   const short: DraftShort[] = shortTypes.map((x, i) => ({ ...x, seed: seeds[i] }));
 
   const draftId = newId("d");
-  await db().begin(async (tx) => {
+  await tx(async (tx) => {
     await tx`delete from hw_drafts where student_id = ${studentId} and status = 'draft'`;
     await tx`
       insert into hw_drafts (draft_id, batch_id, student_id, title, due_date, memo, short, verified_only)
@@ -216,7 +216,7 @@ const NOT_OPEN: Fail = { ok: false, error: "이미 승인했거나 반려한 초
 
 /** 초안에서 문제 하나 빼기 */
 export async function removeDraftProblem(draftId: string, problemId: string): Promise<{ ok: true } | Fail> {
-  return db().begin(async (tx) => {
+  return tx(async (tx) => {
     const [d] = await tx`select 1 from hw_drafts where draft_id = ${draftId} and status = 'draft' for update`;
     if (!d) return NOT_OPEN;
     await tx`delete from hw_draft_problems where draft_id = ${draftId} and problem_id = ${problemId}`;
@@ -241,7 +241,7 @@ export async function swapDraftProblem(draftId: string, problemId: string, skipp
     d.verified_only,
   );
   if (!found) return { ok: false, error: "이 유형에 아직 안 받은 다른 문제가 없어요. 'AI로 채우기'를 쓰거나 빼 주세요." };
-  return sql.begin(async (tx) => {
+  return tx(async (tx) => {
     const [open] = await tx`select 1 from hw_drafts where draft_id = ${draftId} and status = 'draft' for update`;
     if (!open) return NOT_OPEN;
     const [clash] = await tx`select 1 from hw_draft_problems where draft_id = ${draftId} and problem_id = ${found.problem.id}`;
@@ -268,7 +268,7 @@ export async function confirmDraftProblem(draftId: string, problemId: string): P
  * AI가 만든 문제 중 확인하지 않은 것이 있으면 내지 않는다.
  */
 export async function approveDraft(draftId: string): Promise<{ ok: true; hwId: string } | Fail> {
-  return db().begin(async (tx) => {
+  return tx(async (tx) => {
     const [d] = await tx`
       select d.*, d.due_date::text as due, s.class_id, s.name from hw_drafts d join students s on s.student_id = d.student_id
       where d.draft_id = ${draftId} and d.status = 'draft' for update of d`;
@@ -374,7 +374,7 @@ export async function fillShort(draftId: string): Promise<FillResult> {
   const firstErr = settled.find((r) => r.status === "rejected");
   if (firstErr && firstErr.status === "rejected") await reportError("숙제 초안 AI로 채우기", firstErr.reason);
 
-  const res = await sql.begin(async (tx) => {
+  const res = await tx(async (tx) => {
     const [open] = await tx`select short from hw_drafts where draft_id = ${draftId} and status = 'draft' for update`;
     if (!open) return NOT_OPEN;
     const [{ pos }] = await tx`select coalesce(max(position), 0)::int as pos from hw_draft_problems where draft_id = ${draftId}`;

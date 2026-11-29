@@ -5,7 +5,7 @@ import { AiError, mathpixText } from "@/lib/ai/clients";
 import type { GenKind } from "@/lib/ai/prompts";
 import { cleanLevel, type Level } from "@/lib/ai/curriculum";
 import { editOne, generateAll, generateOne, MAX_PER_KIND, SEMESTERS, type CardResult } from "@/lib/create";
-import { db } from "@/lib/db";
+import { tx } from "@/lib/db";
 import { DIFFICULTIES } from "@/lib/difficulty";
 import { bankMatches } from "@/lib/problems";
 import { renderProblemHtml } from "@/lib/mathText";
@@ -190,7 +190,7 @@ export async function saveAction(p: SavePayload): Promise<SaveResult> {
   const ids = rows.map((_, i) => `${p.groupId}_${i + 1}`);
 
   try {
-    const result = await db().begin(async (sql) => {
+    const result = await tx(async (sql) => {
       const [dup] = await sql`select 1 from problems where id = ${ids[0]}`;
       if (dup) return { ok: true as const, ids, duplicate: true };
       // 유형표 번호 (없으면 추가)

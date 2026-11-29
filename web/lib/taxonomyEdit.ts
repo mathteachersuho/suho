@@ -1,6 +1,6 @@
 import "server-only";
 import type postgres from "postgres";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { taxonomyId } from "./taxonomy";
 
 export type FrameRow = { frame: string; description: string; n: number };
@@ -69,12 +69,12 @@ const sameName = (a: { type: string; frame: string }, b: { type: string; frame: 
 
 /** 세부 유형 고치기: 이름·설명을 바꾸거나 다른 유형으로 옮긴다. 같은 이름이 이미 있으면 그쪽으로 합쳐진다. */
 export async function moveFrame(from: Where, to: { type: string; frame: string }, description?: string) {
-  return db().begin((sql) => moveIn(sql, from, to, description));
+  return tx((sql) => moveIn(sql, from, to, description));
 }
 
 /** 유형 이름 바꾸기: 그 유형의 세부 유형을 모두 새 이름 아래로 옮긴다. 새 이름이 이미 있으면 두 유형이 합쳐진다. */
 export async function renameType(grade: string, unit: string, from: string, to: string) {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const frames = await sql`
       select frame from taxonomy where grade = ${grade} and unit = ${unit} and type = ${from}
       union select frame from problems where grade = ${grade} and unit = ${unit} and type = ${from}`;
@@ -96,7 +96,7 @@ export async function renameType(grade: string, unit: string, from: string, to: 
 
 /** 문제가 하나도 없는 세부 유형을 유형표에서 지운다. 문제가 있으면 지우지 않는다. */
 export async function deleteEmptyFrame(w: Where) {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const [c] = await sql`
       select count(*)::int as n from problems
       where grade = ${w.grade} and unit = ${w.unit} and type = ${w.type} and frame = ${w.frame}`;

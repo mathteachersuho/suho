@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac } from "node:crypto";
 import type postgres from "postgres";
-import { db } from "./db";
+import { db, tx } from "./db";
 import { geminiJson } from "./ai/clients";
 import { bankFixInstruction, bankReviewPrompt, type ReviewInput } from "./ai/bankReviewPrompt";
 import { editOne } from "./create";
@@ -52,8 +52,8 @@ const toGuide = (r: Record<string, unknown>): Guide => ({
 const DEFAULT: Guide = { version: 0, body: DEFAULT_GUIDE, autoKinds: DEFAULT_AUTO, note: "처음 기준", createdAt: null };
 
 /** 지금 쓰는 기준 (아직 저장한 적 없으면 기본 기준, version 0) */
-export async function currentGuide(): Promise<Guide> {
-  const [r] = await db()`select * from review_guidelines order by version desc limit 1`;
+export async function currentGuide(sql: Sql | Tx = db()): Promise<Guide> {
+  const [r] = await sql`select * from review_guidelines order by version desc limit 1`;
   return r ? toGuide(r) : DEFAULT;
 }
 
@@ -471,7 +471,7 @@ async function setProblem(sql: Tx, id: string, c: Content, skip?: boolean) {
   await markReviewed(sql, id, c, skip);
 }
 async function markReviewed(sql: Tx, id: string, c: Content, skip?: boolean) {
-  const guide = await currentGuide();
+  const guide = await currentGuide(sql); // 같은 트랜잭션 연결로 읽는다 (db()를 부르면 연결을 하나 더 잡는다)
   await sql`
     insert into problem_reviews (problem_id, hash, guideline_version, reviewed_at, skip)
     values (${id}, ${contentHash(c)}, ${guide.version}, now(), ${!!skip})
@@ -481,7 +481,7 @@ async function markReviewed(sql: Tx, id: string, c: Content, skip?: boolean) {
 
 /** 자동으로 고친 것을 원래대로. 그 뒤에 문제가 또 고쳐졌으면 force 일 때만 */
 export async function undoItem(itemId: string, force: boolean): Promise<{ ok: true } | Fail> {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const it = await lockItem(sql, itemId);
     if (!it || it.status !== "applied") return { ok: false, error: "이미 되돌렸거나 없는 수정이에요." };
     if (it.changedSince && !force) return { ok: false, changed: true, error: "고친 뒤에 문제가 또 바뀌었어요. 그래도 되돌리면 그 뒤에 바꾼 것도 없어져요." };
@@ -493,7 +493,7 @@ export async function undoItem(itemId: string, force: boolean): Promise<{ ok: tr
 
 /** 확인함 승인 (edited = 선생님이 고친 안). 고친 안이 없는 알림은 '확인함'으로만 표시 */
 export async function approveItem(itemId: string, edited: Content | null, force: boolean): Promise<{ ok: true } | Fail> {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const it = await lockItem(sql, itemId);
     if (!it || it.status !== "pending") return { ok: false, error: "이미 처리했거나 없는 항목이에요." };
     const content = edited ?? it.after;
@@ -512,7 +512,7 @@ export async function approveItem(itemId: string, edited: Content | null, force:
 
 /** 반려: 문제는 그대로. skip 이면 이 문제를 다음부터 자동 점검에서 뺀다 */
 export async function rejectItem(itemId: string, skip: boolean): Promise<{ ok: true } | Fail> {
-  return db().begin(async (sql) => {
+  return tx(async (sql) => {
     const it = await lockItem(sql, itemId);
     if (!it || it.status !== "pending") return { ok: false, error: "이미 처리했거나 없는 항목이에요." };
     const [p] = await sql`select question, answer, solution from problems where id = ${it.problemId}`;
