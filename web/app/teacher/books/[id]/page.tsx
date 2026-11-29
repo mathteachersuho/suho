@@ -4,6 +4,8 @@ import { aiConfigured } from "@/lib/ai/clients";
 import { signedReadUrl, storageConfigured } from "@/lib/storage";
 import { listTaxonomy, unitSemesters } from "@/lib/taxonomy";
 import { getBook, listCrops } from "@/lib/textbooks";
+import { listStudents } from "@/lib/students";
+import { addDays, todaySeoul } from "@/lib/hwFormat";
 import BookWorkspace from "./BookWorkspace";
 
 // 고른 문제로 유사문제를 만드는 데 수십 초 걸릴 수 있어서 넉넉하게 (문제 만들기 화면과 같게)
@@ -20,7 +22,13 @@ export default async function BookPage({ params, searchParams }: PageProps<"/tea
   if (!storageConfigured()) {
     return <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm">Vercel에 SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY를 넣어야 교재를 열 수 있어요.</p>;
   }
-  const [url, crops, taxonomy, semesters] = await Promise.all([signedReadUrl(book.storagePath), listCrops(id), listTaxonomy(), unitSemesters()]);
+  const [url, crops, taxonomy, semesters, students] = await Promise.all([
+    signedReadUrl(book.storagePath),
+    listCrops(id),
+    listTaxonomy(),
+    unitSemesters(),
+    listStudents(),
+  ]);
   const cfg = aiConfigured();
   const p = Number(Array.isArray(sp.p) ? sp.p[0] : sp.p);
   return (
@@ -42,6 +50,8 @@ export default async function BookPage({ params, searchParams }: PageProps<"/tea
         initialPage={Number.isInteger(p) && p > 0 ? p : null}
         taxonomy={taxonomy}
         semesters={semesters}
+        students={students.map((s) => ({ studentId: s.studentId, name: s.name, classId: s.classId }))}
+        defaultDue={addDays(todaySeoul(), 2)}
       />
     </div>
   );
