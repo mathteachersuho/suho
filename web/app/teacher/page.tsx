@@ -18,7 +18,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { backupDue } from "@/lib/backup";
 import { pendingCount } from "@/lib/bankReview";
-import { teacherDashboard } from "@/lib/dashboard";
+import { safe, teacherDashboard } from "@/lib/dashboard";
 import { unseenErrors } from "@/lib/errorLog";
 import { listHomeworkByClass, type ClassHomework } from "@/lib/homework";
 import { pendingDraftCount } from "@/lib/hwDraft";
@@ -32,15 +32,14 @@ export const metadata: Metadata = { title: "처음 화면 · 수원메가스터�
  * 위: 오늘 날짜와 할 일 수, 자주 쓰는 버튼 / 숫자 카드 / 지금 확인할 일(있는 것만) / 최근 숙제와 안 낸 학생.
  */
 export default async function TeacherHome() {
-  const [dash, drafts, reviewDue, checks, errors, backup, recent] = await Promise.all([
-    teacherDashboard(),
-    pendingDraftCount().catch(() => 0),
-    dueStudents().catch(() => new Map<string, number>()),
-    pendingCount().catch(() => 0),
-    unseenErrors().catch(() => 0),
-    backupDue().catch(() => false),
-    listHomeworkByClass(6).catch(() => [] as ClassHomework[]),
-  ]);
+  // 하나씩 차례로 읽는다 (lib/dashboard.ts 설명). 늦거나 실패한 칸은 비워 두고 화면은 그대로 보여 준다.
+  const dash = await teacherDashboard();
+  const drafts = await safe(pendingDraftCount, 0);
+  const reviewDue = await safe(dueStudents, new Map<string, number>());
+  const checks = await safe(pendingCount, 0);
+  const errors = await safe(unseenErrors, 0);
+  const backup = await safe(backupDue, false);
+  const recent = await safe(() => listHomeworkByClass(6), [] as ClassHomework[]);
   const { counts, toMark, overdue } = dash;
   const markTotal = toMark.reduce((s, h) => s + h.n, 0);
   const lateTotal = overdue.reduce((s, h) => s + h.students.length, 0);

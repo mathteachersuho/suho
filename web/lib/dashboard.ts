@@ -1,11 +1,14 @@
 import "server-only";
 import { db } from "./db";
 import { addDays, todaySeoul } from "./hwFormat";
+import { withTimeout } from "./timeout";
 
 // 선생님 첫 화면(/teacher)에 모아 보여 줄 숫자와 짧은 목록.
-// 한 가지를 못 읽어도(표가 아직 없는 등) 첫 화면 전체가 멈추지 않게, 각 조회는 실패하면 비어 있는 값으로 바꾼다.
+// 한 가지를 못 읽어도(표가 아직 없거나, 데이터베이스가 잠깐 대답을 안 해도) 첫 화면 전체가 멈추지 않게,
+// 각 조회는 5초 안에 끝나지 않거나 실패하면 비어 있는 값으로 바꾼다.
+// 조회는 한꺼번에 보내지 않고 하나씩 보낸다: 로그인 직후 연결을 여러 개 한꺼번에 열다 막히는 일을 줄이려고.
 
-const safe = <T,>(p: Promise<T>, fallback: T) => p.catch(() => fallback);
+export const safe = <T,>(p: () => Promise<T>, fallback: T) => withTimeout(p(), 5000).catch(() => fallback);
 
 /** 선생님이 직접 O/X를 정해야 하는 답('?')이 남은 숙제 (최근 순) */
 export type ToMark = { hwId: string; title: string; n: number };
@@ -60,10 +63,8 @@ async function counts() {
 
 export async function teacherDashboard() {
   const today = todaySeoul();
-  const [c, marks, late] = await Promise.all([
-    safe(counts(), { students: 0, classes: 0, problems: 0, newProblems: 0, weekHomework: 0 }),
-    safe(toMark(), [] as ToMark[]),
-    safe(overdue(today), [] as Overdue[]),
-  ]);
+  const c = await safe(counts, { students: 0, classes: 0, problems: 0, newProblems: 0, weekHomework: 0 });
+  const marks = await safe(toMark, [] as ToMark[]);
+  const late = await safe(() => overdue(today), [] as Overdue[]);
   return { today, counts: c, toMark: marks, overdue: late };
 }
