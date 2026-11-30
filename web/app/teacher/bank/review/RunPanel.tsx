@@ -56,7 +56,7 @@ export default function RunPanel({ run, sizes }: { run: RunView | null; sizes: r
     <section className="card space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-semibold">점검하기</h2>
-        <span className="text-sm text-ink-soft">매일 오전 6시에 새로 만들거나 고친 문제를 자동으로 봐요 (하루 최대 150문제).</span>
+        <span className="text-sm text-ink-soft">매일 새벽(4시~8시 사이)에 새로 만들거나 고친 문제를 자동으로 봐요 (하루 최대 150문제).</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {running && !run!.stale ? (
             <button type="button" className="btn-danger py-2" onClick={stop} disabled={pending}>
