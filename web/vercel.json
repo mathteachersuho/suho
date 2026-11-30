@@ -1,4 +1,20 @@
 {
   "regions": ["icn1"],
-  "crons": [{ "path": "/api/cron/bank-review", "schedule": "0 21 * * *" }]
+  "crons": [
+    { "path": "/api/cron/bank-review?slot=1", "schedule": "0 19 * * *" },
+    { "path": "/api/cron/bank-review?slot=2", "schedule": "20 19 * * *" },
+    { "path": "/api/cron/bank-review?slot=3", "schedule": "40 19 * * *" },
+    { "path": "/api/cron/bank-review?slot=4", "schedule": "0 20 * * *" },
+    { "path": "/api/cron/bank-review?slot=5", "schedule": "20 20 * * *" },
+    { "path": "/api/cron/bank-review?slot=6", "schedule": "40 20 * * *" },
+    { "path": "/api/cron/bank-review?slot=7", "schedule": "0 21 * * *" },
+    { "path": "/api/cron/bank-review?slot=8", "schedule": "20 21 * * *" },
+    { "path": "/api/cron/bank-review?slot=9", "schedule": "40 21 * * *" },
+    { "path": "/api/cron/bank-review?slot=10", "schedule": "0 22 * * *" },
+    { "path": "/api/cron/bank-review?slot=11", "schedule": "20 22 * * *" },
+    { "path": "/api/cron/bank-review?slot=12", "schedule": "40 22 * * *" },
+    { "path": "/api/cron/bank-review?slot=13", "schedule": "0 23 * * *" },
+    { "path": "/api/cron/bank-review?slot=14", "schedule": "20 23 * * *" },
+    { "path": "/api/cron/bank-review?slot=15", "schedule": "40 23 * * *" }
+  ]
 }

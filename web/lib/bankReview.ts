@@ -30,6 +30,8 @@ export const STALE_MS = 6 * 60_000;
 export const RUN_SIZES = [30, 80, 150, 300] as const;
 /** 매일 자동 점검에서 한 번에 볼 최대 문제 수 */
 export const CRON_SIZE = 150;
+/** 자동 점검을 시작한 뒤 이 시간 안에는 새 자동 점검을 시작하지 않는다 (새벽에 여러 번 불러도 하루 한 번만 시작) */
+const CRON_DAY_HOURS = 12;
 /** 다시 점검하는 간격 (일) */
 const RECHECK_DAYS = 30;
 
@@ -259,11 +261,42 @@ export async function kick(origin: string, runId: string) {
   } catch (e) {
     await safeReport("문제 은행 자동 점검 이어 가기", e);
   }
-  // 못 불렀으면 바로 '멈춤'으로 표시해 둔다. 선생님이 첫 화면이나 점검 화면을 열면 저절로 이어 가고,
-  // 아무도 안 열면 다음 날 자동 점검이 이어 간다.
+  // 못 불렀으면 바로 '멈춤'으로 표시해 둔다. 새벽 자동 점검(cronTick)이 몇 번 더 불려 이어 가고,
+  // 선생님이 첫 화면이나 점검 화면을 열어도 이어 간다.
   await db()`
-    update review_runs set beat_at = now() - interval '1 hour', note = '잠깐 쉬는 중이에요. 화면을 열면 남은 문제부터 이어서 봐요.'
+    update review_runs set beat_at = now() - interval '1 hour', note = '잠깐 쉬는 중이에요. 곧 남은 문제부터 이어서 봐요.'
     where run_id = ${runId} and status = 'running'`.catch(() => {});
+}
+
+export type CronResult =
+  | { action: "resume"; runId: string }
+  | { action: "start"; runId: string; total: number }
+  | { action: "busy" | "doneToday" | "nothing" }
+  | { action: "error"; error: string };
+
+/**
+ * 새벽 자동 점검 한 번 (vercel.json 에 새벽 여러 시각으로 걸어 둔다).
+ * Vercel Hobby 는 cron 을 하루 한 번씩만, 그 시(時) 안 아무 때나 부르고, 점검이 스스로 이어 부르는 것도 몇 번 뒤 508 로 끊긴다.
+ * 그래서 새벽에 여러 번 불러서 멈춘 점검을 이어 간다.
+ * - 도는 중(최근에 일함): 그대로 둔다.
+ * - 멈춰 있음: 남은 문제부터 이어 간다.
+ * - 오늘 이미 자동 점검을 시작했음(끝났거나 선생님이 멈춤): 아무것도 안 한다 (하루 최대 CRON_SIZE 문제).
+ * - 아니면: 새로 시작한다.
+ */
+export async function cronTick(): Promise<CronResult> {
+  const sql = db();
+  const [running] = await sql`select ${RUN_COLS(sql)} from review_runs where status = 'running' order by started_at desc limit 1`;
+  if (running) {
+    if (!toRun(running).stale) return { action: "busy" };
+    const runId = await claimStaleRun();
+    return runId ? { action: "resume", runId } : { action: "busy" };
+  }
+  const [today] = await sql`
+    select 1 from review_runs where trigger = 'cron' and started_at > now() - make_interval(hours => ${CRON_DAY_HOURS}) limit 1`;
+  if (today) return { action: "doneToday" };
+  const r = await startRun("cron", CRON_SIZE);
+  if (!r.ok) return { action: "error", error: r.error };
+  return r.total > 0 ? { action: "start", runId: r.runId, total: r.total } : { action: "nothing" };
 }
 
 /** 멈춰 있는 점검이 있으면 다시 '점검 중'으로 잡고 그 번호를 돌려준다 (선생님이 화면을 열 때). 일은 부른 쪽이 after 로 processRun */
